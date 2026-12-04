@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://ibidun-aliyah.github.io/data-wrapped/sitemap.xml
+Sitemap: https://datawrapped.github.io/sitemap.xml
