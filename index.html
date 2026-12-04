@@ -1340,8 +1340,8 @@ $('saveAll').addEventListener('click',async e=>{track('save-all');const b=e.curr
   try{for(let i=0;i<ids.length;i++){st.textContent=`Making picture ${i+1} of ${ids.length}…`;const c=await cardBlob(ids[i]);files.push({name:`${String(i+1).padStart(2,'0')}-${ids[i]}.png`,blob:c.blob})}
     st.textContent='Packing them into one file…';await saveFile(`data-wrapped-${D.year}-all.zip`,await zipFiles(files),st)}
   catch{st.textContent="Couldn't make the pictures. Try again."}finally{b.disabled=false}});
-$('copyLink').addEventListener('click',()=>{track('invite-copied');const st=$('shareStatus'),txt=`Make your own Data Wrapped 👉 ${INVITE}`;
-  const fallback=()=>{st.textContent=INVITE;const r=document.createRange();r.selectNodeContents(st);const s=getSelection();s.removeAllRanges();s.addRange(r)};
+$('copyLink').addEventListener('click',()=>{track('invite-copied');const st=$('shareStatus'),link=INVITE+'?utm_source=invite',txt=`Make your own Data Wrapped 👉 ${link}`;
+  const fallback=()=>{st.textContent=link;const r=document.createRange();r.selectNodeContents(st);const s=getSelection();s.removeAllRanges();s.addRange(r)};
   try{navigator.clipboard.writeText(txt).then(()=>st.textContent='Invite link copied. Paste it with your picture.',fallback)}catch{fallback()}});
 
 /* ---------- make yours ---------- */
