@@ -278,6 +278,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 .lnav{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .lbrand{display:flex;align-items:flex-end;gap:2px;font:700 12px var(--mono);letter-spacing:.12em}
 .lbrand s{display:inline-block;width:3px;background:currentColor;text-decoration:none}.lbrand span{margin-left:7px}
+.invbtn{padding:10px 16px;font-size:14px}
 .lpill{font:700 11px var(--mono);letter-spacing:.08em;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
 .lhero h1{font-weight:800;font-size:clamp(54px,12.5vw,108px);line-height:.86;letter-spacing:-.045em;font-variation-settings:"wdth" 78;margin:14px 0 18px;text-wrap:balance}
 .lhero h1 em{font-style:normal;color:#22D3EE}
@@ -345,7 +346,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 <main id="landing" aria-label="Data Wrapped home">
   <header class="lhero" id="lhero">
     <div class="lw">
-      <nav class="lnav"><div class="lbrand" aria-label="Data Wrapped"><s style="height:5px"></s><s style="height:9px"></s><s style="height:13px"></s><s style="height:17px"></s><span>DATA WRAPPED <b class="yr">2026</b></span></div><span class="lpill">FREE · UNOFFICIAL</span></nav>
+      <nav class="lnav"><div class="lbrand" aria-label="Data Wrapped"><s style="height:5px"></s><s style="height:9px"></s><s style="height:13px"></s><s style="height:17px"></s><span>DATA WRAPPED <b class="yr">2026</b></span></div><button class="lbtn ghost invbtn" data-invite>💌 Invite friends</button></nav>
       <div>
         <div class="kick" style="color:#EC4899">Welcome 👋🏾</div>
         <h1>Your year in data, <em>wrapped.</em></h1>
@@ -437,7 +438,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
     </div>
     <div class="lfinal" id="lfinal">
       <h2 style="color:#fff;max-width:14ch">Ready to see the damage? 😅</h2>
-      <div class="ctas"><a class="lbtn" href="#how">Make my Wrapped</a><button class="lbtn ghost" data-sample>Watch a sample</button></div>
+      <div class="ctas"><a class="lbtn" href="#how">Make my Wrapped</a><button class="lbtn ghost" data-sample>Watch a sample</button><button class="lbtn ghost" data-invite>💌 Invite friends</button></div>
     </div>
   </div></section>
 
@@ -461,7 +462,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
   <button class="sharebtn" id="shareBtn" hidden aria-label="Share this card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 9l6-6 6 6M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Share</button>
   <div id="slides"></div>
 
-  <div class="sheet" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="sheet fixedsheet" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <div class="panel">
       <div class="top"><b id="shareTitle">Share a card</b><button class="x" data-close aria-label="Close">×</button></div>
       <div class="preview"><img id="shareImg" alt="Preview of the share card"></div>
@@ -692,7 +693,7 @@ if (typeof module !== 'undefined') module.exports = WrapCore;
 
 </script>
 <script>
-const INVITE=location.origin+location.pathname.replace(/index\.html$/,'');
+const INVITE='https://ibidun-aliyah.github.io/data-wrapped/';
 let D={"year":2026,"days":330,"spend":316250,"buys":264,"boughtGB":815.9,"usedGB":517.8,"reported":279,"avgDayMB":1900,"usage":[740,2303,1836,1687,2659,646,1827,953,2032,1950,1795,1206,2742,1159,2139,2939,1319,778,2651,3166,749,1308,2404,1102,3168,3145,2133,2522,1247,1184,-1,1876,818,3098,2473,-1,2010,1753,2991,-1,1433,2665,1130,3084,3032,820,2195,2051,2984,1164,2776,2800,2804,1970,762,2321,-1,1437,2971,-1,1663,1823,1392,2510,1703,2945,2152,1061,2081,1998,828,2701,-1,1580,1316,2465,676,-1,-1,765,2598,2580,-1,2712,1679,2169,3148,2523,1624,2531,2231,1715,2695,1539,2633,-1,1413,2808,2102,1770,-1,-1,671,-1,3155,-1,639,1456,2021,1317,2455,1236,1335,1176,3069,-1,1696,3072,3156,1534,1748,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1655,1352,1127,-1,1866,931,-1,933,1170,2561,2259,1073,3015,-1,-1,3092,3153,1478,-1,913,-1,-1,2736,1724,1556,-1,1152,782,2631,1057,2348,2874,2475,2671,2661,1050,2773,1477,2232,2089,2234,1160,1505,832,1603,1843,3119,1374,1463,-1,1137,942,1579,1891,4449,2711,2466,1842,1799,3148,2968,3066,611,942,-1,2918,1062,2574,1669,2649,-1,821,1023,2788,1778,949,3151,1963,1069,2864,2420,630,1627,1824,921,1077,1791,2716,3006,-1,-1,1316,2481,3151,-1,973,-1,670,1674,-1,1660,3155,1838,2251,2869,672,3017,1027,-1,1011,2137,743,1033,1504,2067,964,811,2979,-1,1091,2025,959,790,2004,2488,1696,1408,909,2413,2976,1541,-1,2311,1744,1682,1907,1323,1995,1963,-1,-1,1800,2965,2335,2654,1611,1564,-1,-1,641,1047,899,718,2121,2592,2384,2285,1343,1164,1939,2692,652,1002,3104,-1,990,3029,2750,2812,2624,2492,2538,792,638,-1,2785,1074,2736,3046,1660,2823,1068,1622,2217,962,869,2167,1611,2880,2387,1690,1068,637,1713,1404,1767,2517,2504],"months":[30950,20213,22638,33775,27913,28350,23050,28350,29138,46250,25625,0],"monthsGB":[54.2,52.2,50,45.8,26.8,49.2,55.5,44.8,42.3,53.5,43.6,0],"hours":[3,5,6,2,0,0,0,4,7,52,44,2,8,4,6,4,6,5,29,23,26,23,17,0],"peak":9,"wave":18,"night":16,"wdAvg":[1905,2000,1861,1656,1990,2017,1878],"top":[["2GB 2-Day Plan",78,58500],["3.2GB 2-Day Plan",74,74000],["6GB Weekly Plan",41,102500],["1GB+1.5mins Daily Plan",38,19000],["110MB Daily Plan",24,2400]],"kinds":{"two":152,"daily":62,"weekly":41,"monthly":9,"other":0},"avgValid":3.5,"topDay":{"i":186,"mb":4449},"quiet":{"start":121,"end":131,"len":11},"over2":119,"streak":{"len":11,"end":194},"first":{"mo":0,"d":3,"h":20,"mi":40,"name":"3.2GB 2-Day Plan","price":1000},"borrowN":12,"borrowAmt":10350,"prevBorrowN":30,"prevBorrowAmt":25875,"low":192,"out":47,"beeps":38,"points":0,"gotShare":12,"airtimeN":0,"airtime":0,"sms":[[2,0,19,24,658.86,"MTN"],[27,0,21,11,168.34,"MTN"],[26,1,18,41,405.55,"MTN"],[1,3,17,38,654.89,"MTN"],[11,4,14,52,30.2,"MTN"],[21,5,12,16,429.72,"MTN"],[21,6,18,23,96.18,"MTN"],[17,7,16,38,230.49,"MTN"],[18,8,14,25,577.8,"MTN"],[26,9,12,13,380.78,"MTN"]],"lines":[{"line":"MTN","net":"MTN","spend":316250,"buys":264,"boughtGB":815.9,"usedGB":517.8,"top":"2GB 2-Day Plan","topN":78,"borrowN":12,"night":16,"low":192}],"nets":["MTN"]};
 let mine=false;
 
@@ -1038,6 +1039,7 @@ function slides(){
     </div>
     <div class="row in" style="--d:.3">
       <button class="btn" data-share style="background:var(--acc);color:var(--accOn)">Share my Wrapped</button>
+      <button class="btn ghost" data-invite>💌 Invite friends</button>
       <button class="btn ghost" data-home>${mine?'Load another':'Make yours'}</button>
       <button class="btn ghost" data-go="0" style="padding-inline:18px" aria-label="Replay">↺</button>
     </div>`});
@@ -1128,6 +1130,7 @@ stage.addEventListener('pointerup',e=>{
  const go=e.target.closest('[data-go]');if(go)return show(+go.dataset.go,px,py);
  if(e.target.closest('[data-mine]'))return openSheet('mineSheet');
  if(e.target.closest('[data-home]'))return goHome();
+ if(e.target.closest('[data-invite]'))return openShare('invite');
  if(e.target.closest('[data-share]'))return openShare('summary');
  if(e.target.closest('button,label,.card')||held>280)return;
  show(px<30?cur-1:cur+1,px,py);
@@ -1363,6 +1366,7 @@ $('lFile').addEventListener('change',e=>readBackup(e.target.files[0],$('lStatus'
 /* ---------- landing ---------- */
 function openStory(i){$('landing').hidden=true;els.forEach(x=>x.classList.remove('on','prev'));cur=-1;show(i);t0=performance.now()}
 function goHome(){timers.forEach(clearTimeout);$('landing').hidden=false;$('landing').scrollTop=0}
+document.querySelectorAll('#landing [data-invite]').forEach(b=>b.addEventListener('click',()=>openShare('invite')));
 document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>openStory(0)));
 document.querySelectorAll('#landing .yr').forEach(e=>e.textContent=D.year);
 bgURL('neon').then(u=>$('lhero').style.backgroundImage=`url(${u})`);bgURL('sunset').then(u=>$('lfinal').style.backgroundImage=`url(${u})`);
