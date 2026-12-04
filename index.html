@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Data Wrapped 2026</title>
+<meta name="description" content="Spotify Wrapped, but for your mobile data. See how much you spent on data bundles this year, your top plans and your data personality. Free, works with any Nigerian network, and your texts never leave your phone.">
+<meta property="og:title" content="Data Wrapped 2026: your year in data">
+<meta property="og:description" content="How much did you really spend on data this year? Find out, then share it.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ibidun-aliyah.github.io/data-wrapped/og-image.png">
+<meta property="og:url" content="https://ibidun-aliyah.github.io/data-wrapped/">
+<link rel="canonical" href="https://ibidun-aliyah.github.io/data-wrapped/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0A12">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one phone-shaped story stage. Each card wears one of the owner's 20 palettes as a vertical
+   gradient in its own texture (liquid, mesh, grain, marble…), painted on canvas and reused for the share images.
+   Per-slide colour roles (--fg, --on, --acc…) are set from the THEMES table in the script. */
+:root{
+  color-scheme:dark;
+  --ink:#0d0a12; --ink2:#17121f; --paper:#f6f0e4;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --mono:"Space Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --top:#fff; --topOn:#0d0a12;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--paper);overflow:hidden}
+body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#stage{position:relative;height:100%;max-width:460px;margin:0 auto;overflow:hidden;background:var(--ink);touch-action:manipulation}
+
+.bars{position:absolute;top:12px;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:3px;z-index:40}
+.bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--top) 32%,transparent);overflow:hidden;transition:background .5s}
+.bars i b{display:block;height:100%;width:0;background:var(--top)}
+.brand{position:absolute;top:24px;left:max(16px,env(safe-area-inset-left,0px));z-index:40;display:flex;align-items:flex-end;gap:2px;font:700 11px var(--mono);letter-spacing:.12em;color:var(--top);transition:color .5s}
+.brand s{display:inline-block;width:3px;background:currentColor;text-decoration:none}
+.brand span{margin-left:6px}
+.sharebtn{position:absolute;top:20px;right:max(14px,env(safe-area-inset-right,0px));z-index:45;display:flex;align-items:center;gap:6px;border:0;cursor:pointer;
+  background:var(--top);color:var(--topOn);font:800 13px var(--display);padding:8px 13px 8px 11px;border-radius:99px;transition:background .5s,color .5s,transform .2s}
+.sharebtn svg{width:15px;height:15px}
+.sharebtn:active{transform:scale(.94)}
+.sharebtn[hidden]{display:none}
+
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden;color:var(--fg);background:var(--fallback);
+  padding:72px max(22px,env(safe-area-inset-right,0px)) 44px max(22px,env(safe-area-inset-left,0px));
+  visibility:hidden;clip-path:circle(0% at var(--x,50%) var(--y,50%));z-index:1}
+.slide.on{visibility:visible;clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .75s cubic-bezier(.7,0,.2,1);z-index:3}
+.slide.prev{visibility:visible;clip-path:circle(150% at 50% 50%);z-index:2}
+.slide>.bg{position:absolute;inset:-5%;background-size:cover;background-position:center;z-index:0;opacity:0;transition:opacity .6s}
+.slide>.bg.ready{opacity:1}
+.on>.bg.flow{animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.09) translate(-2%,1.5%) rotate(.6deg)}}
+.slide>:not(.bg):not(.marq):not(.rings){position:relative;z-index:2}
+.slide.shade .copy,.slide.shade .h,.slide.shade .notes{text-shadow:0 1px 18px rgba(0,0,0,.35)}
+
+.eyebrow{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.acc{color:var(--acc)}
+.h{font-weight:800;font-size:clamp(34px,10vw,46px);line-height:.95;letter-spacing:-.03em;font-variation-settings:"wdth" 80;text-wrap:balance}
+.mega{font-weight:800;line-height:.82;letter-spacing:-.05em;font-variation-settings:"wdth" 75;font-variant-numeric:tabular-nums}
+.copy{font-size:19px;line-height:1.3;font-weight:500;max-width:30ch;text-wrap:pretty}
+.copy b{font-weight:800}
+
+.on .in{animation:in .8s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--d,0) * 1s + .35s)}
+@keyframes in{from{opacity:0;transform:translateY(34px) scale(.98)}to{opacity:1;transform:none}}
+.on .pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0) * 1s + .35s)}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}
+
+.marq{position:absolute;left:-20%;width:140%;white-space:nowrap;font-weight:800;font-size:56px;letter-spacing:-.03em;font-variation-settings:"wdth" 75;padding:6px 0;overflow:hidden;z-index:1;color:var(--on)}
+.marq div{display:inline-block;animation:slide 16s linear infinite}
+.marq.r div{animation-direction:reverse}
+@keyframes slide{to{transform:translateX(-50%)}}
+.z{position:relative;z-index:2}
+
+.btn{appearance:none;border:0;cursor:pointer;font:800 17px var(--display);border-radius:99px;padding:14px 26px;align-self:flex-start;color:var(--on);background:var(--fg)}
+.btn.ghost{background:var(--ghost);color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.btn:focus-visible,.opt:focus-visible,.sharebtn:focus-visible,.chip-b:focus-visible{outline:3px solid var(--fg,#fff);outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.opts{display:grid;gap:10px;margin-top:6px}
+.opt{appearance:none;cursor:pointer;text-align:left;font:800 22px var(--display);letter-spacing:-.01em;padding:16px 18px;border-radius:16px;border:2px solid currentColor;background:var(--ghost);color:inherit;display:flex;justify-content:space-between;align-items:center;transition:transform .2s,background .3s,color .3s,opacity .3s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.opt:active{transform:scale(.97)}
+.opt.right{background:var(--fg);color:var(--on);border-color:var(--fg)}
+.opt.wrong{animation:shake .4s;opacity:.5;text-decoration:line-through}
+.answered .opt:not(.right):not(.wrong){opacity:.35}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.verdict{font-size:20px;font-weight:700;min-height:1.3em}
+
+.signal{display:flex;align-items:flex-end;gap:10px;height:150px}
+.signal i{width:34px;border-radius:6px 6px 2px 2px;height:0;animation:grow 2.4s cubic-bezier(.3,1.3,.5,1) infinite alternate}
+.signal i:nth-child(1){--h:25%;background:var(--p1)}.signal i:nth-child(2){--h:50%;animation-delay:.12s;background:var(--p2)}
+.signal i:nth-child(3){--h:75%;animation-delay:.24s;background:var(--p3)}.signal i:nth-child(4){--h:100%;animation-delay:.36s;background:var(--fg)}
+@keyframes grow{0%{height:4%}60%,100%{height:var(--h)}}
+
+.tiles{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:4px}
+.tiles i{aspect-ratio:1;border-radius:2px;opacity:0;transform:scale(0)}
+.on .tiles i{animation:pop .4s cubic-bezier(.3,1.6,.5,1) forwards}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font:700 11px var(--mono);letter-spacing:.04em}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:2px}
+.rot{height:1.3em;overflow:hidden;position:relative}
+.rot div{position:absolute;inset:0;opacity:0;transform:translateY(100%);transition:.5s cubic-bezier(.2,.9,.2,1)}
+.rot div.show{opacity:1;transform:none}.rot div.gone{opacity:0;transform:translateY(-100%)}
+
+.rings{position:absolute;right:-140px;top:50%;width:420px;height:420px;translate:0 -50%;z-index:1}
+.rings i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc);opacity:0}
+.on .rings i{animation:ring 4s cubic-bezier(.2,.6,.3,1) infinite}
+.rings i:nth-child(2){animation-delay:1s!important}.rings i:nth-child(3){animation-delay:2s!important}.rings i:nth-child(4){animation-delay:3s!important}
+@keyframes ring{from{transform:scale(.1);opacity:1}to{transform:scale(1);opacity:0}}
+.chip{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;padding:8px 14px;border-radius:99px;font:700 13px var(--mono);background:var(--acc);color:var(--accOn)}
+
+.heat{display:grid;grid-template-columns:30px repeat(31,1fr);gap:2.5px;width:100%;align-items:center}
+.heat b{font:700 9px var(--mono);opacity:.7}
+.heat i{aspect-ratio:1;border-radius:1.5px;opacity:0;transform:scale(.2)}
+.on .heat i{animation:hp .35s ease-out forwards;animation-delay:calc(var(--c) * 30ms + .5s)}
+@keyframes hp{to{opacity:1;transform:none}}
+.l0{background:var(--h0)}.l1{background:var(--h1)}.l2{background:var(--h2)}.l3{background:var(--h3)}.l4{background:var(--h4)}
+.heat .na{background:transparent;box-shadow:inset 0 0 0 1px var(--hna)}
+.tday{background:var(--htop);box-shadow:0 0 0 2px var(--fg)}
+.heat .pad{visibility:hidden}
+.notes{display:grid;gap:8px;font-size:16px;line-height:1.3;font-weight:500}
+.notes b{font-weight:800}
+
+.stamp{align-self:flex-start;border:4px solid currentColor;border-radius:14px;padding:10px 16px 6px;transform:rotate(-6deg);text-align:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.stamp .m{font:700 16px var(--mono);letter-spacing:.2em}
+.stamp .d{font-weight:800;font-size:110px;line-height:.85;letter-spacing:-.05em;font-variation-settings:"wdth" 75}
+
+.receipt{background:var(--slip);color:var(--ink);font-family:var(--mono);font-size:13px;padding:22px 20px 26px;border-radius:4px;transform:rotate(2deg);box-shadow:0 30px 50px -20px rgba(0,0,0,.6);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 100%}
+.receipt .r{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.receipt hr{border:0;border-top:2px dashed rgba(13,10,18,.35);margin:8px 0}
+.receipt .tot{font-weight:700;font-size:18px}
+.on .receipt{animation:print 1.2s cubic-bezier(.2,.9,.2,1) .3s both}
+@keyframes print{from{clip-path:inset(0 0 100% 0);transform:rotate(2deg) translateY(-30px)}to{clip-path:inset(0 0 0 0)}}
+
+.hero1{display:flex;align-items:center;gap:16px;background:var(--acc);color:var(--accOn);border-radius:20px;padding:16px}
+.hero1 .badge{flex:none;width:86px;height:86px;border-radius:50%;background:var(--accOn);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:44px;position:relative}
+.hero1 .badge svg{position:absolute;inset:-8px;width:102px;height:102px}
+.hero1 .badge text{fill:var(--accOn)}
+.on .hero1 .badge svg{animation:spin 12s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero1 .t{font-weight:800;font-size:24px;line-height:1;letter-spacing:-.02em}
+.hero1 .s{font:700 12px var(--mono);margin-top:6px}
+.rank{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:4px 10px}
+.rank .n{font-weight:800;font-size:22px}.rank .t{font-weight:700;font-size:17px;min-width:0}.rank .c{font:700 12px var(--mono);opacity:.75}
+.rank .bar{grid-column:2/4;height:6px;border-radius:6px;background:var(--soft);overflow:hidden}
+.rank .bar i{display:block;height:100%;width:0;background:var(--acc2);border-radius:6px;transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
+.ranks{display:grid;gap:12px}
+
+.card{position:relative;border-radius:24px;padding:22px 20px;color:var(--ink);overflow:hidden;transition:transform .15s;background:var(--cardbg);box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.6) 45%,transparent 60%);background-size:250% 250%;background-position:var(--gx,50%) var(--gy,50%);mix-blend-mode:soft-light;pointer-events:none}
+.card>*{position:relative}
+.on .card{animation:flip 1s cubic-bezier(.2,.9,.2,1) .3s both}
+@keyframes flip{from{transform:rotateY(80deg) scale(.8);opacity:0}}
+.card .k{font:700 11px var(--mono);letter-spacing:.14em}
+.card .name{font-weight:800;font-size:44px;line-height:.88;letter-spacing:-.04em;font-variation-settings:"wdth" 75;margin:8px 0 14px}
+.trait{display:grid;grid-template-columns:1fr auto;gap:4px;margin-top:10px;font-weight:700;font-size:14px}
+.trait .m{grid-column:1/3;display:flex;gap:3px}
+.trait .m i{flex:1;height:8px;border-radius:2px;background:rgba(13,10,18,.16)}
+.trait .m i.f{background:var(--ink)}
+.trait em{font:700 11px var(--mono);font-style:normal;opacity:.75}
+
+.phone{position:relative;height:300px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%)}
+.sms{position:absolute;left:0;right:0;bottom:0;background:rgba(11,11,11,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.3;color:var(--fg);transition:transform .35s cubic-bezier(.2,.9,.2,1),opacity .35s}
+.sms .f{display:flex;justify-content:space-between;font:700 11px var(--mono);opacity:.6;margin-bottom:3px}
+.sms b{color:var(--acc)}
+.counter{display:flex;align-items:baseline;gap:10px}
+.counter .mega{font-size:96px;color:var(--acc)}
+
+.eq{display:flex;align-items:flex-end;gap:6px;height:220px}
+.eq div{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.eq span{width:100%;border-radius:8px 8px 3px 3px;background:var(--soft);height:10%;transition:height .25s}
+.eq .hi span{background:var(--fg)}
+.eq em{font:700 10px var(--mono);font-style:normal}
+.eq .v{font:700 10px var(--mono);opacity:0;transition:opacity .4s;white-space:nowrap}
+.settled .eq .hi .v{opacity:1}
+
+.clock{width:min(100%,320px);align-self:center}
+.clock text{font:700 11px var(--mono);fill:var(--fg)}
+.clock circle{stroke:var(--soft)}
+.clock .b{fill:var(--soft);transform-origin:150px 150px;transform:scale(0);transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.clock .b.pk{fill:var(--acc)}
+.on .clock .b{transform:scale(1)}
+
+.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:7px;max-width:300px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--fg);transition:opacity .5s,transform .5s}
+.dots i.fade{opacity:.14;transform:scale(.55)}
+.vs{display:flex;align-items:flex-end;gap:16px}
+.vs .mega{font-size:92px}
+.vs .old{opacity:.38;text-decoration:line-through;text-decoration-thickness:6px}
+
+.bits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bit{border-radius:18px;padding:16px 14px;color:var(--ink);display:flex;flex-direction:column;gap:6px;min-width:0}
+.bit b{font-weight:800;font-size:40px;line-height:.9;letter-spacing:-.03em}
+.bit small{font-size:14px;font-weight:600;line-height:1.2}
+
+.sum{border-radius:26px;padding:22px 20px;background:var(--glass);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff}
+.sum::before{content:"";position:absolute;width:300px;height:300px;right:-130px;top:-150px;border-radius:50%;background:conic-gradient(var(--p1),var(--p2),var(--p3),var(--p1));filter:blur(30px);opacity:.7}
+.on .sum::before{animation:spin 10s linear infinite}
+.sum>*{position:relative}
+.sum .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:16px}
+.sum .lab{font:700 10px var(--mono);letter-spacing:.12em;opacity:.7;text-transform:uppercase}
+.sum .val{font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1}
+.sum .wide{grid-column:1/3}
+.sum ol{list-style:none;display:grid;gap:3px;font-weight:700;font-size:15px;margin-top:4px}
+.sum ol span{font-family:var(--mono);opacity:.6;margin-right:8px}
+.hint{font:700 11px var(--mono);letter-spacing:.06em;opacity:.8}
+
+/* sheets (share + make yours) */
+.sheet{position:absolute;inset:0;z-index:60;background:rgba(13,10,18,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+.sheet.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s}
+.panel{width:100%;max-height:100%;overflow:auto;background:var(--ink2);color:var(--paper);border-radius:26px 26px 0 0;
+  padding:18px max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;gap:14px;transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.9,.2,1)}
+.open .panel{transform:none}
+.panel .top{display:flex;justify-content:space-between;align-items:center}
+.panel .top b{font-weight:800;font-size:20px}
+.panel .btn{background:#C9F31D;color:#0B0B0B}
+.panel .btn.ghost{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 2px var(--paper)}
+.x{appearance:none;border:0;background:rgba(246,240,228,.1);color:var(--paper);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}
+.preview{align-self:center;height:min(48vh,440px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--ink);box-shadow:0 20px 50px -10px rgba(0,0,0,.7);max-width:100%}
+.preview img{width:100%;height:100%;display:block;object-fit:contain;-webkit-touch-callout:default;user-select:auto}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip-b{appearance:none;flex:none;border:0;cursor:pointer;font:700 13px var(--display);padding:9px 14px;border-radius:99px;background:rgba(246,240,228,.08);color:var(--paper)}
+.chip-b[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.status{font:700 12px var(--mono);min-height:1.2em;color:#C9F31D}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .btn{align-self:stretch;text-align:center;padding:14px 10px}
+.steps{list-style:none;display:grid;gap:12px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:16px;line-height:1.35;font-weight:500}
+.steps li::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;background:#C9F31D;color:#0B0B0B;display:grid;place-items:center;font-weight:800}
+.steps b{font-weight:800}
+.small{font-size:14px;line-height:1.4;opacity:.8}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.mine{font:700 11px var(--mono);letter-spacing:.06em}
+.tog{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}
+.tog input{width:22px;height:22px;flex:none;accent-color:#C9F31D}
+.tog em{font-style:normal;opacity:.65;font-weight:500}
+
+
+/* face-off */
+.split{display:flex;gap:6px;height:34px}
+.split i{border-radius:99px;background:var(--soft);display:flex;align-items:center;padding:0 12px;font:700 12px var(--mono);font-style:normal;min-width:52px}
+.split i:first-child{background:var(--acc);color:var(--accOn)}.split i:last-child{flex:1;justify-content:flex-end}
+.duel{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{border-radius:20px;padding:16px 14px;background:rgba(0,0,0,.28);border:1px solid var(--soft);display:grid;gap:10px;min-width:0}
+.side .nm{font-weight:800;font-size:21px;letter-spacing:-.02em;padding-right:22px}
+.side:last-of-type .nm{padding:0 0 0 22px}
+.stat small{display:block;font:700 10px var(--mono);letter-spacing:.1em;opacity:.7;text-transform:uppercase}
+.stat b{font-weight:800;font-size:19px;display:block;overflow-wrap:anywhere}
+.stat b.w{color:var(--acc)}
+.vs{position:absolute;left:50%;top:12px;translate:-50% 0;width:42px;height:42px;border-radius:50%;background:var(--acc);color:var(--accOn);display:grid;place-items:center;font-weight:800;font-size:14px;z-index:2}
+.fixedsheet{position:fixed;z-index:130;justify-content:center}
+.fixedsheet .panel{max-width:520px}
+.linelist{display:grid;gap:8px}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;background:rgba(246,240,228,.06);font-weight:800;font-size:17px}
+.lrow span{font:700 12px var(--mono);opacity:.75;text-align:right}
+.simpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.simpick button{appearance:none;cursor:pointer;border-radius:14px;padding:12px 8px;font:800 15px var(--display);background:rgba(255,255,255,.06);color:#fff;border:2px solid rgba(255,255,255,.15)}
+.simpick button[aria-pressed="true"]{border-color:#C9F31D;background:rgba(201,243,29,.12)}
+.simnote{font-size:13px;line-height:1.4;opacity:.75}
+.duelmock{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:24px;font-weight:800;font-size:18px}
+.duelmock span{padding:12px 16px;border-radius:16px;background:#17121f;border:1px solid rgba(255,255,255,.1)}
+.duelmock b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#FECA2B;color:#3d0c01;font-size:14px}
+
+/* ---------- landing page ---------- */
+#landing{position:fixed;inset:0;z-index:100;overflow-y:auto;overflow-x:hidden;background:var(--ink);color:var(--paper);user-select:text;-webkit-user-select:text;scroll-behavior:smooth}
+#landing[hidden]{display:none}
+.lw{max-width:1040px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.lhero{position:relative;overflow:hidden;background:#0A0A12 center/cover no-repeat}
+.lhero .lw{padding-block:calc(22px + env(safe-area-inset-top,0px)) 64px;display:grid;gap:34px;align-items:center}
+@media(min-width:860px){.lhero .lw{grid-template-columns:1.1fr .9fr;padding-bottom:88px}}
+.lnav{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lbrand{display:flex;align-items:flex-end;gap:2px;font:700 12px var(--mono);letter-spacing:.12em}
+.lbrand s{display:inline-block;width:3px;background:currentColor;text-decoration:none}.lbrand span{margin-left:7px}
+.lpill{font:700 11px var(--mono);letter-spacing:.08em;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.lhero h1{font-weight:800;font-size:clamp(54px,12.5vw,108px);line-height:.86;letter-spacing:-.045em;font-variation-settings:"wdth" 78;margin:14px 0 18px;text-wrap:balance}
+.lhero h1 em{font-style:normal;color:#22D3EE}
+.lead{font-size:clamp(18px,2.3vw,21px);line-height:1.45;max-width:36ch;font-weight:500;color:rgba(255,255,255,.88)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.lbtn{appearance:none;border:0;cursor:pointer;font:800 17px var(--display);border-radius:99px;padding:15px 26px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0A0A12;transition:transform .15s}
+.lbtn:active{transform:scale(.97)}
+.lbtn.ghost{background:rgba(10,10,18,.35);color:#fff;box-shadow:inset 0 0 0 2px #fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lbtn.lime{background:#C9F31D;color:#0B0B0B}
+.lbtn:focus-visible,#landing summary:focus-visible{outline:3px solid #22D3EE;outline-offset:3px}
+.lmeta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font:700 12px var(--mono);letter-spacing:.04em;color:rgba(255,255,255,.75)}
+.fan{position:relative;height:420px;max-width:420px;width:100%;justify-self:center}
+.fan img{position:absolute;top:20px;width:min(46%,200px);aspect-ratio:9/16;border-radius:18px;box-shadow:0 30px 60px -15px rgba(0,0,0,.7);background:#17121f;object-fit:cover}
+.fan img:nth-child(1){left:2%;transform:rotate(-9deg) translateY(30px)}
+.fan img:nth-child(2){left:27%;z-index:2;top:0}
+.fan img:nth-child(3){right:2%;transform:rotate(9deg) translateY(30px)}
+.lsec{padding-block:72px}
+.kick{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.lsec h2{font-weight:800;font-size:clamp(36px,6.4vw,60px);line-height:.94;letter-spacing:-.035em;font-variation-settings:"wdth" 80;max-width:17ch;text-wrap:balance}
+.lsec .sub{font-size:18px;line-height:1.5;max-width:52ch;margin-top:14px;opacity:.85}
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:34px}
+.find{border-radius:20px;padding:18px;color:#0d0a12;display:flex;flex-direction:column;gap:6px;min-width:0}
+.find b{font-weight:800;font-size:21px;letter-spacing:-.01em}
+.find span{font-size:15px;line-height:1.35;font-weight:500}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 0 10px;scrollbar-width:none}
+.strip img{flex:none;width:170px;aspect-ratio:9/16;border-radius:16px;scroll-snap-align:start;background:#17121f;box-shadow:0 18px 40px -16px rgba(0,0,0,.7)}
+.lsteps{list-style:none;display:grid;gap:14px;margin-top:34px;counter-reset:st}
+@media(min-width:860px){.lsteps{grid-template-columns:repeat(3,1fr)}}
+.lstep{background:#17121f;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.lstep .n{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;color:#0d0a12}
+.lstep h3{font-weight:800;font-size:23px;letter-spacing:-.02em;line-height:1.1}
+.lstep p,.lstep li{font-size:16px;line-height:1.45;opacity:.88}
+.lstep ul{padding-left:18px;display:grid;gap:6px}
+.lstep b{font-weight:800;opacity:1}
+.tip{font:700 12px/1.5 var(--mono);letter-spacing:.02em;padding:12px 14px;border-radius:14px;background:rgba(201,243,29,.08);color:#d9f56a}
+.drop{margin-top:4px}
+.drop .lbtn{width:100%;justify-content:center;position:relative;overflow:hidden}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.lstatus{font:700 13px var(--mono);color:#C9F31D;min-height:1.3em;margin-top:10px}
+.lband{border-radius:28px;padding:34px 26px;display:grid;gap:14px}
+.nets{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.net{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:#17121f;border:1px solid rgba(255,255,255,.08);font-weight:700}
+.net i{font:700 11px var(--mono);font-style:normal;padding:4px 9px;border-radius:99px}
+.net .ok{background:#2DD4A3;color:#04140F}.net .soon{background:rgba(255,255,255,.1);color:rgba(255,255,255,.75)}
+.soonrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:26px}
+.soonrow div{border-radius:22px;padding:20px;border:1px dashed rgba(255,255,255,.22);display:grid;gap:6px}
+.soonrow b{font-weight:800;font-size:19px}.soonrow span{font-size:15px;line-height:1.45;opacity:.82}
+.faq{margin-top:26px;display:grid;gap:10px;max-width:760px}
+.faq details{background:#17121f;border-radius:18px;border:1px solid rgba(255,255,255,.08)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 20px;font-weight:800;font-size:17px;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;line-height:1;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{padding:0 20px 18px;font-size:16px;line-height:1.5;opacity:.85;max-width:62ch}
+.lfinal{background:#14002E center/cover no-repeat;border-radius:32px;margin-top:16px;padding:56px 26px;text-align:left}
+.lfoot{padding-block:36px calc(36px + env(safe-area-inset-bottom,0px));font:700 12px/1.6 var(--mono);letter-spacing:.04em;opacity:.65;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+  .marq div{animation:none!important}
+}
+</style>
+
+
+<main id="landing" aria-label="Data Wrapped home">
+  <header class="lhero" id="lhero">
+    <div class="lw">
+      <nav class="lnav"><div class="lbrand" aria-label="Data Wrapped"><s style="height:5px"></s><s style="height:9px"></s><s style="height:13px"></s><s style="height:17px"></s><span>DATA WRAPPED <b class="yr">2026</b></span></div><span class="lpill">FREE · UNOFFICIAL</span></nav>
+      <div>
+        <div class="kick" style="color:#EC4899">Welcome 👋🏾</div>
+        <h1>Your year in data, <em>wrapped.</em></h1>
+        <p class="lead">Spotify does it for your music. This does it for all the money you pour into data bundles. See what you spent, what you used, your top plans and your data personality, then share it as story-ready pictures.</p>
+        <div class="ctas"><a class="lbtn" href="#how">Make my Wrapped ↓</a><button class="lbtn ghost" data-sample>Watch a sample</button></div>
+        <div class="lmeta"><span>⏱ About 3 minutes</span><span>🔒 Your texts never leave your phone</span><span>📱 Android</span></div>
+      </div>
+      <div class="fan" aria-hidden="true"><img alt=""><img alt=""><img alt=""></div>
+    </div>
+  </header>
+
+  <section class="lsec"><div class="lw">
+    <div class="kick" style="color:#FFED03">What you'll find out</div>
+    <h2>The receipts on your data habit.</h2>
+    <div class="finds">
+      <div class="find" style="background:#FFED03"><b>₦ How much you spent</b><span>Every bundle added up, plus what that is in plates of jollof.</span></div>
+      <div class="find" style="background:#E551C2"><b>📶 Gigabytes used</b><span>Your total, your daily average, and your single biggest day.</span></div>
+      <div class="find" style="background:#2DD4A3"><b>🗓 A calendar of your year</b><span>Every day as one square, from your quietest week to your wildest.</span></div>
+      <div class="find" style="background:#FFC58F"><b>🏆 Your top bundles</b><span>The plans you keep going back to, ranked like top songs.</span></div>
+      <div class="find" style="background:#FBC2EB"><b>✨ Your data personality</b><span>2-Day Loyalist? Daily Hustler? Planner? Find out.</span></div>
+      <div class="find" style="background:#C9F31D"><b>🪫 Running on fumes</b><span>How many "you have 20MB left" texts you got, and how often you ran dry.</span></div>
+      <div class="find" style="background:#FF7A59"><b>⏰ When you buy</b><span>Your favourite hour to top up. Yes, including 2am.</span></div>
+      <div class="find" style="background:#06D4CB"><b>🌱 Your glow-up</b><span>Did you borrow less data than last year?</span></div>
+    </div>
+    <div class="strip" id="lstrip" aria-label="Sample share pictures"></div>
+    <p class="sub" style="font-size:15px">Every card saves as a story-sized picture for WhatsApp Status or Instagram. These samples use made-up numbers.</p>
+  </div></section>
+
+  <section class="lsec" id="how" style="background:#100c17"><div class="lw">
+    <div class="kick" style="color:#22D3EE">How to make yours</div>
+    <h2>Three steps. About three minutes.</h2>
+    <p class="sub">Your network texts you every time you buy a bundle. Those texts are the only full record of your year, so Data Wrapped reads them from a backup you make on your own phone.</p>
+    <ol class="lsteps">
+      <li class="lstep"><div class="n" style="background:#22D3EE">1</div><h3>Get the backup app</h3>
+        <p>On your Android phone, open the <b>Play Store</b> and install <b>SMS Backup &amp; Restore</b>. It's free.</p>
+        <div class="tip">Look for the icon with a green arrow. It's the one with millions of downloads.</div></li>
+      <li class="lstep"><div class="n" style="background:#EC4899">2</div><h3>Back up your texts</h3>
+        <ul><li>Open the app and tap <b>Set up a backup</b> (or <b>Back up</b>).</li><li>Keep <b>Messages</b> on. Turn <b>Phone calls</b> off.</li><li>Choose to save it <b>on your phone</b>.</li><li>Tap <b>Back up now</b> and wait a minute.</li></ul>
+        <div class="tip">It makes a file named like sms-20261204….xml, usually in a folder called SMSBackupRestore.</div></li>
+      <li class="lstep"><div class="n" style="background:#C9F31D">3</div><h3>Pick the file here</h3>
+        <p>Tap the button and choose that <b>.xml</b> file. Your Wrapped builds in a few seconds, right on your phone.</p>
+        <div class="simpick" role="group" aria-label="How many SIMs do you use?"><button type="button" data-sims="1" aria-pressed="true">📱 One SIM</button><button type="button" data-sims="2" aria-pressed="false">📱📱 Two SIMs</button></div>
+        <p class="simnote">Two SIMs: you'll get each line's numbers and a face-off between them.</p>
+        <div class="drop"><label class="lbtn lime">📂 Choose my backup file<input type="file" id="lFile" accept=".xml,text/xml,application/xml"></label></div>
+        <div class="lstatus" id="lStatus" aria-live="polite"></div></li>
+    </ol>
+  </div></section>
+
+  <section class="lsec"><div class="lw">
+    <div class="lband" style="background:linear-gradient(160deg,#04140F,#0B3D2E 70%,#0f5a43)">
+      <div class="kick" style="color:#2DD4A3">Your privacy</div>
+      <h2 style="color:#E6FFF7">Your texts never leave your phone.</h2>
+      <p class="sub" style="color:#E6FFF7">The backup is read inside this page, on your device. Nothing is uploaded, stored or seen by anyone. Data Wrapped only looks at network texts about bundles, data balance and usage. It skips everything else, like chats and bank codes.</p>
+    </div>
+  </div></section>
+
+  <section class="lsec" style="padding-top:0"><div class="lw">
+    <div class="kick" style="color:#FECA2B">Two SIMs?</div>
+    <h2>Two SIMs? Get a face-off.</h2>
+    <p class="sub">Lots of us carry two lines. Choose <b>Two SIMs</b> in step 3 and Data Wrapped tells your lines apart on its own, even two lines on the same network. Then see both together with a head-to-head face-off, or one line at a time.</p>
+    <div class="duelmock" aria-label="Example face-off"><span>📱 Line 1 · ₦142,000</span><b>VS</b><span>📱 Line 2 · ₦53,000</span></div>
+    <div style="height:72px"></div>
+    <div class="kick" style="color:#FFC58F">Networks</div>
+    <h2>Which networks work?</h2>
+    <p class="sub">All of them. Data Wrapped reads whatever bundle, data-low and data-loan texts your network sends you.</p>
+    <div class="nets">
+      <div class="net">MTN <i class="ok">✓ WORKS</i></div>
+      <div class="net">Airtel <i class="ok">✓ WORKS</i></div>
+      <div class="net">Glo <i class="ok">✓ WORKS</i></div>
+      <div class="net">9mobile <i class="ok">✓ WORKS</i></div>
+    </div>
+    <div class="soonrow">
+      <div><b>⚡ Quick mode</b><span>No backup needed. Answer six quick questions and get your personality card and an estimate of your year. Works on any network and on iPhone.</span></div>
+      <div><b>📸 Screenshot mode</b><span>Add one screenshot of your phone's Data usage screen to see which apps eat your data.</span></div>
+    </div>
+  </div></section>
+
+  <section class="lsec" style="padding-top:0"><div class="lw">
+    <div class="kick" style="color:#E551C2">Questions</div>
+    <h2>Good to know</h2>
+    <div class="faq">
+      <details><summary>Does it work with Airtel, Glo and 9mobile?</summary><p>Yes. It reads the bundle confirmations, data-low warnings and data-loan texts any network sends. Networks word their texts differently, and MTN sends the most detail (including daily usage), so some cards depend on what your network texts you.</p></details>
+      <details><summary>Is this from MTN or another network?</summary><p>No. Data Wrapped is an independent project and isn't connected to any network. It just reads the texts your network already sent you.</p></details>
+      <details><summary>Does it cost anything?</summary><p>No. It's free. Loading the page uses a little data, and reading your backup uses none.</p></details>
+      <details><summary>What exactly does it read?</summary><p>Only texts about data bundles, data balance, daily usage and data loans. Chats, bank alerts and codes are skipped.</p></details>
+      <details><summary>Why can't it just connect to my network?</summary><p>Networks don't offer a way for outside apps to see your purchase history. Your texts are the record you already have.</p></details>
+      <details><summary>Will it work on an iPhone?</summary><p>Not yet. iPhones don't let apps export your texts. Quick mode, coming soon, will work on iPhone.</p></details>
+      <details><summary>My numbers look a bit low. Why?</summary><p>If you deleted texts or switched phones this year, the backup won't have them. Usage also only counts days your network sent a usage text.</p></details>
+    </div>
+    <div class="lfinal" id="lfinal">
+      <h2 style="color:#fff;max-width:14ch">Ready to see the damage? 😅</h2>
+      <div class="ctas"><a class="lbtn" href="#how">Make my Wrapped</a><button class="lbtn ghost" data-sample>Watch a sample</button></div>
+    </div>
+  </div></section>
+
+  <footer class="lw lfoot"><span>DATA WRAPPED <span class="yr">2026</span> · UNOFFICIAL · NOT AFFILIATED WITH ANY NETWORK</span><span>MADE IN NIGERIA 🇳🇬</span></footer>
+</main>
+
+</head>
+<body>
+<div class="sheet fixedsheet" id="lineSheet" role="dialog" aria-modal="true" aria-labelledby="lineTitle">
+  <div class="panel">
+    <div class="top"><b id="lineTitle">We found your lines 📱📱</b><button class="x" data-close aria-label="Close">×</button></div>
+    <p class="small" style="opacity:1">Your backup has texts from more than one line. How do you want to see your year?</p>
+    <div class="linelist" id="lineList"></div>
+    <button class="btn" id="lineBoth" style="align-self:stretch;text-align:center">Both lines, with a face-off</button>
+    <div class="acts" id="lineOnly"></div>
+  </div>
+</div>
+<div id="stage">
+  <div class="bars" id="bars"></div>
+  <div class="brand" aria-hidden="true"><s style="height:4px"></s><s style="height:7px"></s><s style="height:10px"></s><s style="height:13px"></s><span id="brandYr">WRAPPED</span></div>
+  <button class="sharebtn" id="shareBtn" hidden aria-label="Share this card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 9l6-6 6 6M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Share</button>
+  <div id="slides"></div>
+
+  <div class="sheet" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="panel">
+      <div class="top"><b id="shareTitle">Share a card</b><button class="x" data-close aria-label="Close">×</button></div>
+      <div class="preview"><img id="shareImg" alt="Preview of the share card"></div>
+      <div class="chips" id="cardChips"></div>
+      <label class="tog"><input type="checkbox" id="linkTog"><span>Put my invite link on the pictures <em id="togNote">(off: they say "Coming soon")</em></span></label>
+      <div class="acts">
+        <button class="btn" id="saveImg">Save image</button>
+        <button class="btn ghost" id="copyLink">Copy invite link</button>
+        <button class="btn ghost" id="saveAll" style="grid-column:1/-1">Save all</button>
+      </div>
+      <div class="status" id="shareStatus" aria-live="polite"></div>
+      <p class="small" id="shareHelp">Saves a story-sized picture. Post it on your WhatsApp Status or Instagram story.</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="mineSheet" role="dialog" aria-modal="true" aria-labelledby="mineTitle">
+    <div class="panel">
+      <div class="top"><b id="mineTitle">Make your own Data Wrapped</b><button class="x" data-close aria-label="Close">×</button></div>
+      <p class="small" style="opacity:1">See what you really spent on data this year. It reads the texts MTN already sends you.</p>
+      <ol class="steps">
+        <li><span>On your Android phone, install <b>SMS Backup &amp; Restore</b> from the Play Store.</span></li>
+        <li><span>Tap <b>Back up</b>, choose <b>Messages</b> only, and save the backup on your phone.</span></li>
+        <li><span>Pick that backup file here. It ends in <b>.xml</b>.</span></li>
+      </ol>
+      <label class="btn file" style="align-self:stretch;text-align:center">Choose my backup file<input type="file" id="xmlFile" accept=".xml,text/xml,application/xml"></label>
+      <div class="status" id="mineStatus" aria-live="polite"></div>
+      <p class="small">🔒 Everything is worked out right here on your phone. Your messages are never uploaded or seen by anyone.</p>
+      <p class="small">iPhones can't export texts this way, sorry. This works on Android, with any network.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Reads an "SMS Backup & Restore" XML export and works out a year of mobile-data stats.
+   Works for any Nigerian network (MTN has its own exact rules; others use common patterns)
+   and splits two-SIM phones into lines. Runs in the browser (and Node for testing). Nothing leaves the device. */
+const WrapCore = (() => {
+  const ENT = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
+  const unesc = s => s.replace(/&(#x?[0-9a-fA-F]+|lt|gt|amp|quot|apos);/g, (m, e) =>
+    e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e]);
+  const attr = (tag, name) => { const m = tag.match(new RegExp('\\s' + name + '="([^"]*)"')); return m ? unesc(m[1]) : '' };
+
+  function readXml(text) {
+    const out = [], re = /<sms\s[^>]*?\/?>/g; let m;
+    while ((m = re.exec(text))) {
+      const tag = m[0];
+      if (attr(tag, 'type') !== '1') continue;            // received messages only
+      const sub = attr(tag, 'sub_id');
+      out.push({ ms: +attr(tag, 'date'), a: attr(tag, 'address'), b: attr(tag, 'body'), sub: sub && sub !== 'null' ? sub : '0' });
+    }
+    return out.sort((x, y) => x.ms - y.ms);
+  }
+
+  // which network sent this? null = not a network (banks, apps, people)
+  const NETS = [['MTN', /^(mtn|my ?mtn|mtnn|312|303|131|447|2442|ayoba)/i], ['Airtel', /airtel/i], ['Glo', /^glo|globacom|gloworld/i], ['9mobile', /9mobile|etisalat|^t2$/i]];
+  function netOf(a, b) {
+    for (const [n, re] of NETS) if (re.test(a)) return n;
+    if (/^\d{2,5}$/.test(a)) { for (const [n] of NETS) if (new RegExp('\\b' + n + '\\b', 'i').test(b)) return n; return '?' }
+    return null;
+  }
+
+  const lag = ms => { const d = new Date(ms + 3600e3); return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), ms } };
+  const toMB = (x, u) => parseFloat(String(x).replace(/,/g, '')) * (/tb/i.test(u) ? 1048576 : /gb/i.test(u) ? 1024 : 1);
+  const num = x => parseFloat(String(x).replace(/,/g, ''));
+  const sizeOf = n => { const s = n.match(/([\d.]+)\s?(TB|GB|MB)/i); return s ? toMB(s[1], s[2]) : 0 };
+  const norm = n => n.replace(/\s+/g, ' ').replace(/2Days/g, '2-Days').replace(/2-Days/g, '2-Day').trim();
+  const kind = n => /2-?Day/i.test(n) ? 'two' : /daily|1 ?day/i.test(n) ? 'daily' : /weekly|7-?day/i.test(n) ? 'weekly' : /monthly|30-?day/i.test(n) ? 'monthly' : 'other';
+  const VALID = { two: 2, daily: 1, weekly: 7, monthly: 30, other: 1 };
+  const dayIndex = (y, mo, d) => Math.round((Date.UTC(y, mo, d) - Date.UTC(y, 0, 1)) / 864e5);
+
+  // generic patterns for networks without exact rules
+  const G = {
+    ok: /success|activated|subscribed|renewed|purchased|you have bought|you bought|credited with/i,
+    no: /fail|insufficient|unable|unsuccessful|declined|not successful|reminder|will expire|has expired|will renew|will not renew|gift|you have received|shared|sharing|transfer/i,
+    size: /(\d+(?:\.\d+)?)\s?(TB|GB|MB)\b/i,
+    price: /(?:₦|NGN|\bN)\s?([\d,]+(?:\.\d+)?)/,
+    loan: /borrow|loan|advance|deducted from your next recharge|repay/i,
+    low: /([\d.]+)\s?MB (?:of )?(?:data )?(?:left|remaining)|data (?:balance )?is (?:running )?low|running low on data|low on data/i,
+    out: /exhausted|depleted|used up your data|no (?:active )?data (?:bundle|plan)|out of data|do not have active data/i
+  };
+  function genericName(b, mb) {
+    const sz = mb >= 1024 ? +(mb / 1024).toFixed(1) + 'GB' : Math.round(mb) + 'MB';
+    const v = b.match(/valid(?:ity)? (?:for |till |of )?(\d+)\s?days?|(\d+)[- ]days?\b/i), dn = v && (v[1] || v[2]);
+    if (dn) return `${sz} ${dn === '1' ? 'Daily' : dn === '7' ? 'Weekly' : dn === '30' ? 'Monthly' : dn + '-Day'} Plan`;
+    const w = b.match(/\b(daily|weekly|monthly|night)\b/i);
+    return w ? `${sz} ${w[1][0].toUpperCase() + w[1].slice(1).toLowerCase()} Plan` : `${sz} Data`;
+  }
+
+  function analyse(msgs) {
+    const buys = [], topit = [], usage = {}, ev = { low: [], out: [], pts: [], beep: [], share: [], air: [] };
+    const subNet = {};
+    for (const x of msgs) { x.net = netOf(x.a, x.b); if (x.net && x.net !== '?') { const k = x.sub; (subNet[k] = subNet[k] || {})[x.net] = (subNet[k][x.net] || 0) + 1 } }
+    const top = o => o ? Object.entries(o).sort((p, q) => q[1] - p[1])[0][0] : null;
+    const overall = top(Object.values(subNet).reduce((acc, o) => { for (const k in o) acc[k] = (acc[k] || 0) + o[k]; return acc }, {})) || 'MTN';
+    for (const x of msgs) if (x.net === '?') x.net = top(subNet[x.sub]) || overall;
+
+    for (const { ms, a, b, sub, net } of msgs) {
+      if (!net) continue;
+      const t = lag(ms), L = net + '#' + sub;
+      let m;
+      if (net === 'MTN') {
+        m = a === '312' && b.match(/(?:Activation|Renewal) of (.+?) (?:at|@)\s?N([\d,.]+)\s.*?successful/);
+        if (m) { buys.push({ t, L, name: norm(m[1]), price: num(m[2]), mb: sizeOf(m[1]), src: 'buy' }); continue }
+        if (a === 'MTN Topit') {
+          const am = b.match(/Amt: N([\d,.]+)/), bd = b.match(/Bundle: (.*)/);
+          if (am && bd) topit.push({ t, L, price: num(am[1]), name: norm(bd[1]) });
+          else if (am) ev.air.push({ t, L, v: num(am[1]) });
+          continue;
+        }
+        m = a === '303' && b.match(/credited with ([\d.]+)(GB|MB).*?NGN ([\d,.]+)/);
+        if (m) { buys.push({ t, L, name: 'Data loan', price: num(m[3]), mb: toMB(m[1], m[2]), src: 'borrow' }); continue }
+      } else if (G.loan.test(b) && !/repaid|has been deducted|settle|fail|insufficient|eligible|qualify|can borrow|reply|dial/i.test(b) && G.size.test(b) && G.price.test(b)) {
+        const sz = b.match(G.size), pr = b.match(G.price);
+        buys.push({ t, L, name: 'Data loan', price: num(pr[1]), mb: toMB(sz[1], sz[2]), src: 'borrow' }); continue;
+      } else if (G.ok.test(b) && !G.no.test(b)) {
+        const sz = b.match(G.size), pr = b.match(G.price);
+        if (sz && pr && num(pr[1]) > 0) {
+          const mb = toMB(sz[1], sz[2]);
+          if (G.loan.test(b)) buys.push({ t, L, name: 'Data loan', price: num(pr[1]), mb, src: 'borrow' });
+          else buys.push({ t, L, name: genericName(b, mb), price: num(pr[1]), mb, src: 'buy' });
+          continue;
+        }
+      }
+      m = b.match(/data usage for (\d\d)-(\d\d)-(\d{4}) is ([\d.]+)(GB|MB)/i);
+      if (m) { const k = `${m[3]}-${m[2]}-${m[1]}`; (usage[k] = usage[k] || {})[L] = Math.round(toMB(m[4], m[5])); continue }
+      if (net === 'MTN' ? (m = b.match(/You have ([\d.]+)MB of [Dd]ata (left|remaining)/)) : (m = b.match(G.low))) { const mm = net === 'MTN' ? m : b.match(/([\d.]+)\s?MB/i); ev.low.push({ t, L, mb: mm && mm[1] ? +mm[1] : null }) }
+      else if (net === 'MTN' ? /used up your data|exhausted one of your|do not have active data left/.test(b) : G.out.test(b)) ev.out.push({ t, L });
+      else if (m = b.match(/You just earned (\d+) points/)) ev.pts.push({ t, L, v: +m[1] });
+      else if (/Beep/i.test(a) && /successfully dropped/.test(b)) ev.beep.push({ t, L });
+      else if (/received [\d.]+\s?(GB|MB) (?:of )?data from/i.test(b)) ev.share.push({ t, L });
+    }
+    for (const x of topit)
+      if (!buys.some(y => y.src === 'buy' && Math.abs(y.t.ms - x.t.ms) < 9e5 && y.price === x.price))
+        buys.push({ t: x.t, L: x.L, name: x.name, price: x.price, mb: sizeOf(x.name), src: 'buy' });
+    buys.sort((p, q) => p.t.ms - q.t.ms);
+
+    // lines: one per network, split by SIM only when one network really has two SIMs
+    const cnt = {};
+    buys.forEach(x => cnt[x.L] = (cnt[x.L] || 0) + 1);
+    Object.values(usage).forEach(o => Object.keys(o).forEach(L => cnt[L] = (cnt[L] || 0) + .2));
+    const byNet = {};
+    Object.keys(cnt).forEach(L => { const n = L.split('#')[0]; (byNet[n] = byNet[n] || []).push(L) });
+    const lineOf = {}, lines = [];
+    Object.entries(byNet).forEach(([n, Ls]) => {
+      const real = Ls.filter(L => cnt[L] >= 5);
+      if (real.length >= 2) real.sort().forEach((L, i) => { lineOf[L] = n + ' · SIM ' + (i + 1); lines.push(lineOf[L]) });
+      else lines.push(n);
+      Ls.forEach(L => lineOf[L] = lineOf[L] || (real.length >= 2 ? lineOf[real[0]] : n));
+    });
+    const relabel = x => { x.line = lineOf[x.L] || x.L.split('#')[0] };
+    buys.forEach(relabel); Object.values(ev).forEach(a => a.forEach(relabel));
+    const usageL = {};
+    Object.entries(usage).forEach(([k, o]) => { usageL[k] = {}; Object.entries(o).forEach(([L, v]) => { const ln = lineOf[L] || L.split('#')[0]; usageL[k][ln] = (usageL[k][ln] || 0) + v }) });
+    return { buys, usage: usageL, ev, lines: [...new Set(lines)] };
+  }
+
+  function year(A, Y, keep) {
+    const on = keep ? new Set(keep) : null, sel = x => !on || on.has(x.line);
+    const inY = x => x.t.y === Y && sel(x);
+    const B = A.buys.filter(inY), P = B.filter(x => x.src === 'buy'), L = B.filter(x => x.src === 'borrow');
+    const prevB = A.buys.filter(x => x.t.y === Y - 1 && sel(x));
+    const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+    const uday = k => { const o = A.usage[k]; if (!o) return -1; let v = 0, any = false; for (const ln in o) if (!on || on.has(ln)) { v += o[ln]; any = true } return any ? v : -1 };
+    const ukeys = Object.keys(A.usage).filter(k => k.startsWith(Y + '-') && uday(k) >= 0).sort();
+    const lastU = ukeys.length ? ukeys[ukeys.length - 1].split('-').map(Number) : null;
+    const lastBuy = B.length ? B[B.length - 1].t : null;
+    const lastIdx = Math.max(lastU ? dayIndex(lastU[0], lastU[1] - 1, lastU[2]) : 0, lastBuy ? dayIndex(Y, lastBuy.mo, lastBuy.d) : 0);
+    const usage = []; for (let i = 0; i <= lastIdx; i++) { const k = new Date(Date.UTC(Y, 0, 1 + i)).toISOString().slice(0, 10); usage.push(uday(k)) }
+    const known = usage.filter(v => v >= 0), usedMB = sum(known, v => v);
+    const months = Array(12).fill(0), monthsMB = Array(12).fill(0), hours = Array(24).fill(0), wd = Array(7).fill(0), wdn = Array(7).fill(0);
+    B.forEach(x => { months[x.t.mo] += x.price; hours[x.t.h]++ });
+    usage.forEach((v, i) => { if (v < 0) return; const d = new Date(Date.UTC(Y, 0, 1 + i)); monthsMB[d.getUTCMonth()] += v; const w = (d.getUTCDay() + 6) % 7; wd[w] += v; wdn[w]++ });
+    if (!known.length) B.forEach(x => monthsMB[x.t.mo] += x.mb);
+    const counts = {}, spent = {};
+    P.forEach(x => { counts[x.name] = (counts[x.name] || 0) + 1; spent[x.name] = (spent[x.name] || 0) + x.price });
+    const top = Object.keys(counts).sort((p, q) => counts[q] - counts[p] || spent[q] - spent[p]).slice(0, 5).map(n => [n, counts[n], Math.round(spent[n])]);
+    const kinds = { two: 0, daily: 0, weekly: 0, monthly: 0, other: 0 }; P.forEach(x => kinds[kind(x.name)]++);
+    const avgValid = P.length ? sum(P, x => VALID[kind(x.name)]) / P.length : 1;
+    let topDayI = -1; usage.forEach((v, i) => { if (topDayI < 0 || v > usage[topDayI]) topDayI = i });
+    let qs = null, run = 0; usage.forEach((v, i) => { if (v < 50) { run++; if (run >= 5 && (!qs || run > qs.len)) qs = { start: i - run + 1, end: i, len: run } } else run = 0 });
+    const bd = [...new Set(P.map(x => dayIndex(Y, x.t.mo, x.t.d)))].sort((p, q) => p - q);
+    let streak = { len: bd.length ? 1 : 0, end: bd[0] }, cur = 1;
+    for (let i = 1; i < bd.length; i++) { cur = bd[i] === bd[i - 1] + 1 ? cur + 1 : 1; if (cur > streak.len) streak = { len: cur, end: bd[i] } }
+    const peak = hours.indexOf(Math.max(...hours));
+    const otherHalf = peak < 15 ? [15, 24] : [5, 15];
+    let wave = otherHalf[0]; for (let h = otherHalf[0]; h < otherHalf[1]; h++) if (hours[h] > hours[wave]) wave = h;
+    const low = A.ev.low.filter(inY), lowPick = low.filter(x => x.mb != null && x.mb < 700), sms = [];
+    const n10 = Math.min(10, lowPick.length);
+    for (let i = 0; i < n10; i++) { const x = lowPick[Math.floor(i * lowPick.length / n10)]; sms.push([x.t.d, x.t.mo, x.t.h, x.t.mi, x.mb, x.line.split(' ')[0]]) }
+    const first = P[0] ? { mo: P[0].t.mo, d: P[0].t.d, h: P[0].t.h, mi: P[0].t.mi, name: P[0].name, price: P[0].price } : null;
+    const air = A.ev.air.filter(inY);
+    const lineStats = (keep || A.lines).map(ln => {
+      const b = B.filter(x => x.line === ln), p = b.filter(x => x.src === 'buy'), c = {};
+      p.forEach(x => c[x.name] = (c[x.name] || 0) + 1);
+      const t1 = Object.keys(c).sort((u, v) => c[v] - c[u])[0] || null;
+      let used = 0; usage.forEach((v, i) => { const o = A.usage[new Date(Date.UTC(Y, 0, 1 + i)).toISOString().slice(0, 10)]; if (o && o[ln]) used += o[ln] });
+      return { line: ln, net: ln.split(' ')[0], spend: Math.round(sum(b, x => x.price)), buys: p.length, boughtGB: +(sum(b, x => x.mb) / 1024).toFixed(1), usedGB: +(used / 1024).toFixed(1),
+        top: t1, topN: t1 ? c[t1] : 0, borrowN: b.length - p.length, night: b.filter(x => x.t.h < 5).length, low: low.filter(x => x.line === ln).length };
+    }).filter(s => s.buys || s.spend || s.usedGB);
+    return {
+      year: Y, days: usage.length, spend: Math.round(sum(B, x => x.price)), buys: P.length,
+      boughtGB: +(sum(B, x => x.mb) / 1024).toFixed(1), usedGB: +(usedMB / 1024).toFixed(1), reported: known.length,
+      avgDayMB: known.length ? Math.round(usedMB / known.length) : 0, usage, months: months.map(Math.round), monthsGB: monthsMB.map(v => +(v / 1024).toFixed(1)),
+      hours, peak, wave, night: B.filter(x => x.t.h < 5).length, wdAvg: wd.map((v, i) => wdn[i] ? Math.round(v / wdn[i]) : 0),
+      top, kinds, avgValid: +avgValid.toFixed(2), topDay: topDayI >= 0 && usage[topDayI] > 0 ? { i: topDayI, mb: usage[topDayI] } : null,
+      quiet: qs, over2: known.filter(v => v >= 2048).length, streak, first,
+      borrowN: L.length, borrowAmt: Math.round(sum(L, x => x.price)),
+      prevBorrowN: prevB.length ? prevB.filter(x => x.src === 'borrow').length : null, prevBorrowAmt: prevB.length ? Math.round(sum(prevB.filter(x => x.src === 'borrow'), x => x.price)) : null,
+      low: low.length, out: A.ev.out.filter(inY).length, beeps: A.ev.beep.filter(inY).length, points: sum(A.ev.pts.filter(inY), x => x.v),
+      gotShare: A.ev.share.filter(inY).length, airtimeN: air.length, airtime: Math.round(sum(air, x => x.v)), sms,
+      lines: lineStats, nets: [...new Set(lineStats.map(s => s.net))]
+    };
+  }
+
+  function fromXml(text) {
+    const msgs = readXml(text);
+    const A = analyse(msgs);
+    const years = {}; A.buys.forEach(x => years[x.t.y] = (years[x.t.y] || 0) + 1);
+    Object.keys(A.usage).forEach(k => { const y = +k.slice(0, 4); years[y] = (years[y] || 0) + 1 });
+    const ys = Object.keys(years).map(Number).sort((p, q) => q - p);
+    if (!ys.length) return { error: msgs.length ? 'nodata' : 'empty', count: msgs.length };
+    const Y = ys[0], all = year(A, Y);
+    return { count: msgs.length, data: all, lines: all.lines, make: keep => year(A, Y, keep) };
+  }
+  return { fromXml };
+})();
+if (typeof module !== 'undefined') module.exports = WrapCore;
+
+</script>
+<script>
+const INVITE=location.origin+location.pathname.replace(/index\.html$/,'');
+let D={"year":2026,"days":330,"spend":316250,"buys":264,"boughtGB":815.9,"usedGB":517.8,"reported":279,"avgDayMB":1900,"usage":[740,2303,1836,1687,2659,646,1827,953,2032,1950,1795,1206,2742,1159,2139,2939,1319,778,2651,3166,749,1308,2404,1102,3168,3145,2133,2522,1247,1184,-1,1876,818,3098,2473,-1,2010,1753,2991,-1,1433,2665,1130,3084,3032,820,2195,2051,2984,1164,2776,2800,2804,1970,762,2321,-1,1437,2971,-1,1663,1823,1392,2510,1703,2945,2152,1061,2081,1998,828,2701,-1,1580,1316,2465,676,-1,-1,765,2598,2580,-1,2712,1679,2169,3148,2523,1624,2531,2231,1715,2695,1539,2633,-1,1413,2808,2102,1770,-1,-1,671,-1,3155,-1,639,1456,2021,1317,2455,1236,1335,1176,3069,-1,1696,3072,3156,1534,1748,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1655,1352,1127,-1,1866,931,-1,933,1170,2561,2259,1073,3015,-1,-1,3092,3153,1478,-1,913,-1,-1,2736,1724,1556,-1,1152,782,2631,1057,2348,2874,2475,2671,2661,1050,2773,1477,2232,2089,2234,1160,1505,832,1603,1843,3119,1374,1463,-1,1137,942,1579,1891,4449,2711,2466,1842,1799,3148,2968,3066,611,942,-1,2918,1062,2574,1669,2649,-1,821,1023,2788,1778,949,3151,1963,1069,2864,2420,630,1627,1824,921,1077,1791,2716,3006,-1,-1,1316,2481,3151,-1,973,-1,670,1674,-1,1660,3155,1838,2251,2869,672,3017,1027,-1,1011,2137,743,1033,1504,2067,964,811,2979,-1,1091,2025,959,790,2004,2488,1696,1408,909,2413,2976,1541,-1,2311,1744,1682,1907,1323,1995,1963,-1,-1,1800,2965,2335,2654,1611,1564,-1,-1,641,1047,899,718,2121,2592,2384,2285,1343,1164,1939,2692,652,1002,3104,-1,990,3029,2750,2812,2624,2492,2538,792,638,-1,2785,1074,2736,3046,1660,2823,1068,1622,2217,962,869,2167,1611,2880,2387,1690,1068,637,1713,1404,1767,2517,2504],"months":[30950,20213,22638,33775,27913,28350,23050,28350,29138,46250,25625,0],"monthsGB":[54.2,52.2,50,45.8,26.8,49.2,55.5,44.8,42.3,53.5,43.6,0],"hours":[3,5,6,2,0,0,0,4,7,52,44,2,8,4,6,4,6,5,29,23,26,23,17,0],"peak":9,"wave":18,"night":16,"wdAvg":[1905,2000,1861,1656,1990,2017,1878],"top":[["2GB 2-Day Plan",78,58500],["3.2GB 2-Day Plan",74,74000],["6GB Weekly Plan",41,102500],["1GB+1.5mins Daily Plan",38,19000],["110MB Daily Plan",24,2400]],"kinds":{"two":152,"daily":62,"weekly":41,"monthly":9,"other":0},"avgValid":3.5,"topDay":{"i":186,"mb":4449},"quiet":{"start":121,"end":131,"len":11},"over2":119,"streak":{"len":11,"end":194},"first":{"mo":0,"d":3,"h":20,"mi":40,"name":"3.2GB 2-Day Plan","price":1000},"borrowN":12,"borrowAmt":10350,"prevBorrowN":30,"prevBorrowAmt":25875,"low":192,"out":47,"beeps":38,"points":0,"gotShare":12,"airtimeN":0,"airtime":0,"sms":[[2,0,19,24,658.86,"MTN"],[27,0,21,11,168.34,"MTN"],[26,1,18,41,405.55,"MTN"],[1,3,17,38,654.89,"MTN"],[11,4,14,52,30.2,"MTN"],[21,5,12,16,429.72,"MTN"],[21,6,18,23,96.18,"MTN"],[17,7,16,38,230.49,"MTN"],[18,8,14,25,577.8,"MTN"],[26,9,12,13,380.78,"MTN"]],"lines":[{"line":"MTN","net":"MTN","spend":316250,"buys":264,"boughtGB":815.9,"usedGB":517.8,"top":"2GB 2-Day Plan","topN":78,"borrowN":12,"night":16,"low":192}],"nets":["MTN"]};
+let mine=false;
+
+const $=id=>document.getElementById(id), N=n=>Math.round(n).toLocaleString('en-NG');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const hr=h=>h===0?'12am':h<12?h+'am':h===12?'12pm':(h-12)+'pm';
+const gb=mb=>(mb/1024).toFixed(1)+' GB';
+const day=i=>{const d=new Date(Date.UTC(D.year,0,1+i));return{d:d.getUTCDate(),mo:d.getUTCMonth(),wd:(d.getUTCDay()+6)%7}};
+const short=n=>n.replace(/ Plan$/,'');
+const seeded=s=>()=>(s=(s*9301+49297)%233280)/233280;
+const INK='#0d0a12';
+
+/* ---------- palettes (from the owner's saved set) ----------
+   base: vertical gradient stops, placed so text areas only sit on colours that pass contrast.
+   blobs [colour,x,y,radius,alpha] are soft glows; each style adds its own texture on top. */
+const THEMES={
+ neon:{style:'mesh',c:['#0A0A12','#7C3AED','#EC4899','#22D3EE'],base:[[0,'#0A0A12'],[1,'#0d0a1c']],
+  blobs:[['#7C3AED',.02,.04,.95,.85],['#EC4899',1.05,.5,.62,.55],['#22D3EE',.05,1.04,.62,.7],['#7C3AED',.95,1.02,.55,.6]],
+  fg:'#FFFFFF',on:'#0A0A12',acc:'#22D3EE',accOn:'#0A0A12',acc2:'#EC4899',top:'#FFFFFF',topOn:'#0A0A12',ghost:'rgba(10,10,18,.35)',soft:'rgba(255,255,255,.15)'},
+ sky:{style:'waves',c:['#2A5CE6','#5B83EB','#8EAAF0','#FFFFFF'],base:[[0,'#2A5CE6'],[.32,'#5B83EB'],[.62,'#8EAAF0'],[1,'#FFFFFF']],
+  waves:[['#8EAAF0',.55,.022,.55],['#B9CBF5',.7,.026,.75],['#FFFFFF',.84,.022,.9]],blobs:[['#2A5CE6',.9,.0,.5,.5]],
+  fg:INK,on:'#FFFFFF',acc:'#2A5CE6',accOn:'#FFFFFF',acc2:'#2A5CE6',top:'#FFFFFF',topOn:'#2A5CE6',ghost:'rgba(255,255,255,.28)',soft:'rgba(13,10,18,.16)'},
+ citrus:{style:'leak',c:['#2B3378','#0278C2','#F0FEA6','#FFED03'],base:[[0,'#2B3378'],[.12,'#0278C2'],[.36,'#F0FEA6'],[1,'#FFED03']],
+  leaks:[['#FFFFFF',-.05,.42,.7,.16,.75],['#F0FEA6',1.05,.78,.75,.22,.7],['#FFFFFF',.8,.95,.5,.1,.5]],blobs:[['#0278C2',1,.05,.45,.45]],
+  fg:INK,on:'#FFED03',acc:'#2B3378',accOn:'#FFFFFF',acc2:'#0278C2',top:'#FFFFFF',topOn:'#2B3378',ghost:'rgba(255,255,255,.3)',soft:'rgba(13,10,18,.15)',
+  tiles:['#2B3378','#0278C2',INK,'#FFFFFF']},
+ ultraviolet:{style:'liquid',c:['#1C023E','#6307AD','#8327EA','#E551C2'],base:[[0,'#1C023E'],[.55,'#3B0573'],[.85,'#6307AD'],[1,'#8327EA']],
+  blobs:[['#6307AD',.95,.22,.6,.65],['#8327EA',.0,.82,.62,.6],['#E551C2',.8,1.04,.55,.8]],
+  ribbons:[['#E551C2',.9,.05,.05,.5],['#8327EA',.16,.04,.07,.35]],
+  fg:'#FFFFFF',on:'#1C023E',acc:'#E551C2',accOn:'#1C023E',acc2:'#E551C2',top:'#FFFFFF',topOn:'#1C023E',ghost:'rgba(28,2,62,.35)',soft:'rgba(255,255,255,.15)'},
+ mint:{style:'horizon',c:['#04140F','#0B3D2E','#2DD4A3','#E6FFF7'],base:[[0,'#04140F'],[.62,'#0B3D2E'],[1,'#0B3D2E']],
+  horizon:[.9,'#2DD4A3','#E6FFF7'],blobs:[['#0B3D2E',.9,.15,.6,.7]],
+  fg:'#E6FFF7',on:'#04140F',acc:'#2DD4A3',accOn:'#04140F',acc2:'#2DD4A3',top:'#E6FFF7',topOn:'#04140F',ghost:'rgba(4,20,15,.35)',soft:'rgba(230,255,247,.15)',
+  heat:['rgba(230,255,247,.09)','#14684F','#1FA07B','#2DD4A3','#B8FBE5','rgba(230,255,247,.2)','#FFED03']},
+ ember:{style:'liquid',c:['#5A0104','#FE0102','#FD9503','#FDE9D6'],base:[[0,'#5A0104'],[.6,'#5A0104'],[.88,'#9E0103'],[1,'#D40102']],
+  blobs:[['#FE0102',1.0,.28,.5,.5],['#FD9503',.15,1.05,.55,.85],['#FE0102',.0,.7,.45,.35]],
+  ribbons:[['#FD9503',.94,.045,.05,.55],['#FDE9D6',.975,.03,.018,.45]],shade:1,
+  fg:'#FDE9D6',on:'#5A0104',acc:'#FD9503',accOn:'#5A0104',acc2:'#FD9503',top:'#FDE9D6',topOn:'#5A0104',ghost:'rgba(90,1,4,.35)',soft:'rgba(253,233,214,.18)'},
+ horizon:{style:'liquid',c:['#0A0D14','#0C3A78','#2F8FD8','#EFC794'],base:[[0,'#0A0D14'],[.68,'#0C3A78'],[.94,'#1d63a8'],[1,'#2F8FD8']],
+  blobs:[['#2F8FD8',.95,.2,.5,.45],['#EFC794',.5,1.07,.6,.75]],ribbons:[['#2F8FD8',.93,.04,.06,.45],['#EFC794',.975,.025,.02,.6]],
+  fg:'#FFFFFF',on:'#0A0D14',acc:'#EFC794',accOn:'#0A0D14',acc2:'#2F8FD8',top:'#FFFFFF',topOn:'#0A0D14',ghost:'rgba(10,13,20,.35)',soft:'rgba(255,255,255,.15)',slip:'#FBF1E1'},
+ candy:{style:'mesh',c:['#A18CD1','#FBC2EB','#FF9A9E','#FAD0C4'],base:[[0,'#FBC2EB'],[1,'#FAD0C4']],
+  blobs:[['#A18CD1',-.05,-.02,.95,.95],['#FF9A9E',1.05,.6,.75,.75],['#FAD0C4',.05,1.02,.8,.9],['#FBC2EB',.85,.02,.55,.7]],
+  fg:INK,on:'#FBC2EB',acc:INK,accOn:'#FBC2EB',acc2:INK,top:INK,topOn:'#FBC2EB',ghost:'rgba(255,255,255,.3)',soft:'rgba(13,10,18,.15)'},
+ rose:{style:'mesh',c:['#0B0B1E','#3A2A8C','#E0577E','#FFC58F'],base:[[0,'#0B0B1E'],[1,'#0B0B1E']],
+  blobs:[['#3A2A8C',.05,.06,.95,.95],['#E0577E',1.05,.9,.7,.75],['#FFC58F',.15,1.08,.5,.6],['#3A2A8C',1,.35,.45,.5]],
+  fg:'#FFFFFF',on:'#0B0B1E',acc:'#FFC58F',accOn:'#0B0B1E',acc2:'#E0577E',top:'#FFFFFF',topOn:'#0B0B1E',ghost:'rgba(11,11,30,.35)',soft:'rgba(255,255,255,.14)'},
+ orchid:{style:'grain',c:['#704495','#FE2785','#FE687D','#CFD1DD'],base:[[0,'#704495'],[.4,'#FE2785'],[.76,'#FE687D'],[1,'#CFD1DD']],
+  blobs:[['#704495',1,.05,.5,.5],['#FE687D',0,.6,.5,.4]],noise:.2,foot:INK,
+  fg:'#FFFFFF',on:'#704495',acc:'#FFFFFF',accOn:'#704495',acc2:'#FFFFFF',top:'#FFFFFF',topOn:'#704495',ghost:'rgba(112,68,149,.3)',soft:'rgba(255,255,255,.2)',
+  card:['#A18CD1','#FBC2EB','#FF9A9E','#FAD0C4']},
+ lime:{style:'marble',c:['#0B0B0B','#1C2A06','#C9F31D','#F6FFD9'],base:[[0,'#0B0B0B'],[.6,'#121a06'],[1,'#1C2A06']],
+  veins:[['#1C2A06',7,.7,14],['#C9F31D',6,.2,2.2],['#F6FFD9',4,.12,1.1]],
+  fg:'#F6FFD9',on:'#0B0B0B',acc:'#C9F31D',accOn:'#0B0B0B',acc2:'#C9F31D',top:'#F6FFD9',topOn:'#0B0B0B',ghost:'rgba(11,11,11,.4)',soft:'rgba(246,255,217,.15)'},
+ tangerine:{style:'mesh',c:['#FE4801','#FB6001','#FDAE01','#FEDB91'],base:[[0,'#FE4801'],[.55,'#FB6001'],[1,'#FDAE01']],
+  blobs:[['#FDAE01',.95,.25,.6,.6],['#FEDB91',.05,1.02,.75,.85],['#FE4801',.0,.35,.55,.6],['#FEDB91',1,.95,.45,.6]],
+  fg:INK,on:'#FEDB91',acc:INK,accOn:'#FEDB91',acc2:INK,top:INK,topOn:'#FEDB91',ghost:'rgba(255,255,255,.22)',soft:'rgba(13,10,18,.2)'},
+ dusk:{style:'clouds',c:['#0D1B4C','#6D4CE8','#FF7A59','#FFD29D'],base:[[0,'#0D1B4C'],[.62,'#2B2A8E'],[.86,'#6D4CE8'],[1,'#9a5fd8']],
+  clouds:[['#6D4CE8',.82,.2,.11,.4],['#6D4CE8',.6,.86,.16,.6],['#FF7A59',.18,.95,.17,.85],['#FFD29D',.78,1.0,.19,.9],['#FFD29D',.02,1.03,.13,.75],['#FF7A59',.98,.92,.12,.7]],
+  fg:'#FFFFFF',on:'#0D1B4C',acc:'#FFD29D',accOn:'#0D1B4C',acc2:'#FF7A59',top:'#FFFFFF',topOn:'#0D1B4C',ghost:'rgba(13,27,76,.35)',soft:'rgba(255,255,255,.22)'},
+ absinthe:{style:'mesh',c:['#024516','#06D4CB','#D1E77D','#F6CCE9'],base:[[0,'#024516'],[.14,'#06D4CB'],[.52,'#D1E77D'],[1,'#F6CCE9']],
+  blobs:[['#06D4CB',1.05,.4,.55,.6],['#F6CCE9',-.05,.85,.7,.8],['#D1E77D',.1,.42,.5,.5]],
+  fg:INK,on:'#D1E77D',acc:'#024516',accOn:'#F6CCE9',acc2:'#024516',top:'#FFFFFF',topOn:'#024516',ghost:'rgba(255,255,255,.25)',soft:'rgba(13,10,18,.15)'},
+ lagoon:{style:'marble',c:['#03045E','#0077B6','#00B4D8','#CAF0F8'],base:[[0,'#03045E'],[.7,'#04358a'],[1,'#0066a6']],
+  veins:[['#03045E',6,.6,14],['#00B4D8',6,.24,2.2],['#CAF0F8',4,.16,1.1]],
+  fg:'#FFFFFF',on:'#03045E',acc:'#CAF0F8',accOn:'#03045E',acc2:'#00B4D8',top:'#FFFFFF',topOn:'#03045E',ghost:'rgba(3,4,94,.35)',soft:'rgba(255,255,255,.15)',
+  tiles:['#CAF0F8','#00B4D8','#FFC58F','#F0C0FD']},
+ sunset:{style:'grain',c:['#14002E','#5A189A','#FF6D00','#FFD60A'],base:[[0,'#14002E'],[.5,'#5A189A'],[.88,'#FF6D00'],[1,'#FFD60A']],
+  blobs:[['#5A189A',1,.15,.55,.6],['#FF6D00',0,.95,.5,.5]],noise:.22,foot:INK,
+  fg:'#FFFFFF',on:'#14002E',acc:'#FFD60A',accOn:'#14002E',acc2:'#FF6D00',top:'#FFFFFF',topOn:'#14002E',ghost:'rgba(20,0,46,.45)',soft:'rgba(255,255,255,.15)',glass:'rgba(20,0,46,.62)'},
+ amber:{style:'marble',c:['#691502','#FEA403','#FECA2B','#F8FAEE'],base:[[0,'#3d0c01'],[.6,'#691502'],[1,'#4a0e01']],
+  veins:[['#3d0c01',6,.6,14],['#FEA403',6,.26,2.2],['#FECA2B',4,.18,1.1]],
+  fg:'#F8FAEE',on:'#691502',acc:'#FECA2B',accOn:'#3d0c01',acc2:'#FEA403',top:'#F8FAEE',topOn:'#691502',ghost:'rgba(61,12,1,.4)',soft:'rgba(248,250,238,.16)'},
+ reef:{style:'liquid',c:['#015C88','#02C4A1','#91E0F7','#F0C0FD'],base:[[0,'#015C88'],[.2,'#02C4A1'],[.58,'#91E0F7'],[1,'#F0C0FD']],
+  blobs:[['#02C4A1',1,.42,.5,.5],['#F0C0FD',0,.95,.65,.85],['#91E0F7',.1,.3,.45,.45]],ribbons:[['#91E0F7',.5,.05,.06,.35],['#FFFFFF',.78,.04,.02,.35]],
+  fg:INK,on:'#F0C0FD',acc:INK,accOn:'#F0C0FD',acc2:INK,top:'#FFFFFF',topOn:'#015C88',ghost:'rgba(255,255,255,.3)',soft:'rgba(13,10,18,.15)'}
+};
+const FLOW={liquid:1,mesh:1,clouds:1,waves:1,leak:1};
+function themeVars(k){const t=THEMES[k];
+  const v={'--fg':t.fg,'--on':t.on,'--acc':t.acc,'--accOn':t.accOn,'--acc2':t.acc2,'--ghost':t.ghost,'--soft':t.soft,
+    '--p1':t.c[1],'--p2':t.c[2],'--p3':t.c[3],'--slip':t.slip||'#FBF4E8','--glass':t.glass||'rgba(0,0,0,.4)',
+    '--fallback':`linear-gradient(to bottom,${t.base.map(([p,c])=>`${c} ${p*100}%`).join(',')})`};
+  if(t.heat)['--h0','--h1','--h2','--h3','--h4','--hna','--htop'].forEach((n,i)=>v[n]=t.heat[i]);
+  if(t.card)v['--cardbg']=`linear-gradient(150deg,${t.card.join(',')})`;
+  return Object.entries(v).map(([a,b])=>`${a}:${b}`).join(';');
+}
+
+/* ---------- background painter (shared by slides and share images) ---------- */
+const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+let noiseC=null;
+function noiseTile(){if(noiseC)return noiseC;noiseC=document.createElement('canvas');noiseC.width=noiseC.height=256;const x=noiseC.getContext('2d'),im=x.createImageData(256,256);
+ for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);return noiseC}
+function paint(x,W,H,k){
+  const t=THEMES[k],r=seeded(k.length*97+13);
+  let g=x.createLinearGradient(0,0,0,H);t.base.forEach(([p,c])=>g.addColorStop(p,c));x.fillStyle=g;x.fillRect(0,0,W,H);
+  const blob=(c,bx,by,rad,a,sx=1,sy=1)=>{x.save();x.translate(bx*W,by*H);x.scale(sx,sy);const R=rad*W,gr=x.createRadialGradient(0,0,0,0,0,R);
+    gr.addColorStop(0,rgba(c,a));gr.addColorStop(.55,rgba(c,a*.45));gr.addColorStop(1,rgba(c,0));x.fillStyle=gr;x.fillRect(-R,-R,2*R,2*R);x.restore()};
+  (t.blobs||[]).forEach(b=>blob(...b));
+  if(t.style==='liquid')(t.ribbons||[]).forEach(([c,y,amp,w,a])=>{const f1=1+r()*1.5,f2=2+r()*2,p1=r()*6,p2=r()*6;
+    for(let pass=0;pass<6;pass++){x.beginPath();for(let px=-20;px<=W+20;px+=10){const py=H*y+H*amp*Math.sin(px/W*Math.PI*f1+p1)+H*amp*.5*Math.sin(px/W*Math.PI*f2+p2);px<0?x.moveTo(px,py):x.lineTo(px,py)}
+      x.strokeStyle=rgba(c,a/(pass*.9+1.2));x.lineWidth=W*w*(1+pass*.75);x.lineCap='round';x.stroke()}});
+  if(t.style==='leak'){x.save();x.globalCompositeOperation='screen';(t.leaks||[]).forEach(([c,lx,ly,rx,ry,a])=>{x.save();x.translate(lx*W,ly*H);x.rotate(-.35);x.scale(1,ry/rx);
+    const R=rx*W,gr=x.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,rgba(c,a));gr.addColorStop(.4,rgba(c,a*.5));gr.addColorStop(1,rgba(c,0));x.fillStyle=gr;x.fillRect(-R,-R,2*R,2*R);x.restore()});x.restore()}
+  if(t.style==='waves')(t.waves||[]).forEach(([c,y,amp,a],i)=>{const f=1.4+i*.5,p=r()*6;x.beginPath();x.moveTo(0,H);
+    for(let px=0;px<=W;px+=8)x.lineTo(px,H*y+H*amp*Math.sin(px/W*Math.PI*2*f+p));x.lineTo(W,H);x.closePath();
+    const wg=x.createLinearGradient(0,H*(y-amp),0,H);wg.addColorStop(0,rgba(c,a));wg.addColorStop(1,rgba(c,Math.min(1,a+.1)));x.fillStyle=wg;x.fill();
+    x.strokeStyle=rgba('#FFFFFF',.35);x.lineWidth=W*.003;x.beginPath();for(let px=0;px<=W;px+=8)x.lineTo(px,H*y+H*amp*Math.sin(px/W*Math.PI*2*f+p));x.stroke()});
+  if(t.style==='horizon'){const [hy,c1,c2]=t.horizon;x.save();x.translate(W/2,H*hy);x.scale(1,.16);const R=W*1.1,gr=x.createRadialGradient(0,0,0,0,0,R);
+    gr.addColorStop(0,rgba(c1,.85));gr.addColorStop(.5,rgba(c1,.25));gr.addColorStop(1,rgba(c1,0));x.fillStyle=gr;x.fillRect(-R,-R,2*R,2*R);x.restore();
+    const lg=x.createLinearGradient(0,H*hy,0,H);lg.addColorStop(0,rgba(c1,.55));lg.addColorStop(1,rgba(c2,.75));x.fillStyle=lg;x.fillRect(0,H*hy,W,H*(1-hy));
+    const ln=x.createLinearGradient(0,0,W,0);ln.addColorStop(0,rgba(c2,0));ln.addColorStop(.5,rgba(c2,.95));ln.addColorStop(1,rgba(c2,0));x.fillStyle=ln;x.fillRect(0,H*hy-H*.0015,W,H*.003)}
+  if(t.style==='clouds')(t.clouds||[]).forEach(([c,cx,cy,s,a])=>{for(let i=0;i<9;i++){const ox=(r()-.5)*s*2.4,oy=(r()-.5)*s*.9,rr=s*(.55+r()*.6);blob(c,cx+ox,cy+oy*W/H,rr,a*.55)}});
+  if(t.style==='marble')(t.veins||[]).forEach(([c,n,a,w])=>{for(let i=0;i<n;i++){const y0=r()*1.1-.05,f1=.5+r()*1.4,f2=2+r()*3,p1=r()*6,p2=r()*6,sl=(r()-.5)*.5,A=.04+r()*.08;
+    const path=()=>{x.beginPath();for(let px=-20;px<=W+20;px+=6){const u=px/W,py=H*(y0+sl*u+A*Math.sin(u*Math.PI*f1+p1)+A*.35*Math.sin(u*Math.PI*f2+p2)+.012*Math.sin(u*40+p2));px<0?x.moveTo(px,py):x.lineTo(px,py)}};
+    path();x.strokeStyle=rgba(c,a*.18);x.lineWidth=w*W/180*7;x.stroke();path();x.strokeStyle=rgba(c,a);x.lineWidth=w*W/180*(.6+r()*.8);x.stroke()}});
+  x.save();x.globalAlpha=t.noise||.07;x.globalCompositeOperation='overlay';x.fillStyle=x.createPattern(noiseTile(),'repeat');x.fillRect(0,0,W,H);x.restore();
+}
+const bgCache={};
+function bgURL(k){return bgCache[k]||=new Promise(res=>{const cv=document.createElement('canvas');cv.width=540;cv.height=1080;paint(cv.getContext('2d'),540,1080,k);cv.toBlob(b=>res(URL.createObjectURL(b)),'image/jpeg',.9)})}
+
+/* ---------- derived story bits ---------- */
+function persona(){
+  const k=D.kinds,b=Math.max(1,D.buys),pct=x=>Math.round(x/b*100);
+  const top3=D.top.slice(0,3).reduce((s,t)=>s+t[1],0);
+  const commit=Math.max(1,Math.min(10,Math.round(1+Math.log(D.avgValid)/Math.log(30)*9)));
+  const traits=[
+    ['Commitment',`about ${D.avgValid<1.5?'1 day':Math.round(D.avgValid)+' days'} per bundle`,commit],
+    ['Brand loyalty',`same ${Math.min(3,D.top.length)} plans, ${top3} times`,Math.max(1,Math.round(top3/b*10))],
+    ['Night owl',`${D.night} buys after midnight`,Math.max(1,Math.min(10,Math.round(D.night/b*40)))],
+    ['Living dangerously',`${N(D.low)} low-data warnings`,Math.max(1,Math.min(10,Math.round(D.low/Math.max(1,D.days)*7)))]];
+  let name,blurb;
+  if(k.two/b>=.5){name='The 2-Day Loyalist';blurb=`${pct(k.two)}% of your bundles were 2-day plans. Long enough to binge, short enough to commit to nothing.`}
+  else if(k.daily/b>=.5){name='The Daily Hustler';blurb=`${pct(k.daily)}% of your bundles were daily plans. You buy data like fuel: just enough for today.`}
+  else if((k.weekly+k.monthly)/b>=.4){name='The Planner';blurb=`${pct(k.weekly+k.monthly)}% of your bundles were weekly or monthly. You buy big and you buy ahead.`}
+  else if(D.borrowN>=D.buys*.3){name='The Borrower';blurb=`You borrowed data ${D.borrowN} times. XtraTime knows you by name.`}
+  else {name='The Mixtape';blurb='No loyalty to any one plan. A little daily, a little weekly, a bit of everything.'}
+  return {name,blurb,traits};
+}
+function quizSpend(){
+  const base=Math.max(1000,Math.round(D.spend/1000)*1000),r=seeded(D.spend%997+3);
+  const set=[...new Set([base,Math.round(base*.5/1000)*1000||500,Math.round(base*.75/1000)*1000||750,Math.round(base*1.35/1000)*1000])];
+  for(let i=set.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[set[i],set[j]]=[set[j],set[i]]}
+  return set.map(v=>({label:'₦'+N(v),right:v===base}));
+}
+function quizTop(){
+  const r=seeded(D.buys+11),o=D.top.slice(0,4).map((t,i)=>({label:short(t[0]),right:i===0}));
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  return o;
+}
+let duel=false;
+const duelPair=()=>[...D.lines].sort((a,b)=>b.spend-a.spend).slice(0,2);
+const duelPct=(A,B)=>Math.round(A.spend/Math.max(1,A.spend+B.spend)*100);
+function duelRows(A,B){const c=(a,b)=>a>b?1:b>a?2:0,r=[['Spent','₦'+N(A.spend),'₦'+N(B.spend),c(A.spend,B.spend)],['Bundles',String(A.buys),String(B.buys),c(A.buys,B.buys)],
+  ['Data bought',A.boughtGB+' GB',B.boughtGB+' GB',c(A.boughtGB,B.boughtGB)]];
+  if(A.usedGB||B.usedGB)r.push(['Data used',A.usedGB?A.usedGB+' GB':'–',B.usedGB?B.usedGB+' GB':'–',c(A.usedGB,B.usedGB)]);
+  r.push(['Fave plan',A.top?short(A.top):'–',B.top?short(B.top):'–',0],['Data loans',String(A.borrowN),String(B.borrowN),c(A.borrowN,B.borrowN)]);return r}
+function tileColors(){
+  const c=[];D.top.slice(0,3).forEach((t,i)=>{for(let k=0;k<t[1];k++)c.push(i)});while(c.length<D.buys)c.push(3);
+  const r=seeded(7);for(let i=c.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
+  return c.slice(0,400);
+}
+const level=v=>v<500?0:v<1500?1:v<2500?2:v<4000?3:4;
+
+/* ---------- slides ---------- */
+function slides(){
+  const P=persona(),S=[],y=D.year,top=D.top[0],td=D.topDay?day(D.topDay.i):null;
+  const sizes=[...new Set(D.top.map(t=>(t[0].match(/^[\d.]+(GB|MB)/i)||[''])[0]).filter(Boolean))].slice(0,4);
+  const marq2=(sizes.length?sizes:['DATA']).concat(['2-DAY']).join(' · ').toUpperCase()+' · ';
+  const opt=o=>`<button class="opt"${o.right?' data-right':''}>${esc(o.label)}</button>`;
+
+  S.push({theme:'neon',card:'cover',label:'Cover',dur:0,html:`
+    <div class="marq" style="top:12%;transform:rotate(-8deg);background:var(--acc2)"><div>${(`DATA WRAPPED · ${y} · `).repeat(8)}</div></div>
+    <div class="marq r" style="bottom:9%;transform:rotate(6deg);background:var(--acc)"><div>${esc(marq2.repeat(6))}</div></div>
+    <div class="z" style="display:flex;flex-direction:column;gap:18px">
+      <div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      ${mine?'<div class="mine in acc">YOUR OWN WRAPPED · MADE ON YOUR PHONE</div>':''}
+      <div class="h in" style="font-size:clamp(48px,14vw,64px)">Your year<br>in data.</div>
+      <p class="copy in" style="--d:.2">${D.days} days. ${D.buys} bundles. A lot of "You have 20MB of data left" texts. Let's see how it went.</p>
+      <div class="row in" style="--d:.4"><button class="btn" data-go="1">Start</button><button class="btn ghost" data-home>How it works</button></div>
+    </div>`});
+
+  S.push({theme:'sky',card:'guess',label:'Guess my spend',quiz:1,html:`
+    <div class="eyebrow in">Quick question</div>
+    <div class="h in" style="--d:.1">How much do you think you spent on data this year?</div>
+    <div class="opts in" style="--d:.25">${quizSpend().map(opt).join('')}</div>
+    <div class="verdict" aria-live="polite"></div>`});
+
+  const tc=tileColors(),tiles=THEMES.citrus.tiles;
+  S.push({theme:'citrus',card:'spend',label:'Spent',dur:8000,enter:'spend',html:`
+    <div class="eyebrow in">You spent</div>
+    <div class="mega in" style="--d:.05;font-size:clamp(${D.spend>=1e6?56:76}px,${D.spend>=1e6?18:24}vw,108px)" data-count="spend" data-pre="₦">₦0</div>
+    <div class="copy in rot" style="--d:.2" id="rot"></div>
+    <div class="tiles in" style="--d:.3" aria-label="${D.buys} squares, one per bundle">${tc.map((c,i)=>`<i style="background:${tiles[c]};animation-delay:${.6+i*.008}s"></i>`).join('')}</div>
+    <div class="legend in" style="--d:.4">${D.top.slice(0,3).map((t,i)=>`<span><i style="background:${tiles[i]}"></i>${esc(short(t[0]))}</span>`).join('')}<span><i style="background:${tiles[3]}"></i>everything else</span></div>
+    <p class="hint in" style="--d:.5">Each square is a bundle you bought.</p>`});
+
+  if(duel&&D.lines.length>=2){const [A,B]=duelPair(),pct=duelPct(A,B),rows=duelRows(A,B);
+    const side=(L,k)=>`<div class="side"><div class="nm">${esc(L.line)}</div>${rows.map(r=>`<div class="stat"><small>${r[0]}</small><b class="${r[3]===k?'w':''}">${esc(r[k])}</b></div>`).join('')}</div>`;
+    S.push({theme:'amber',card:'duel',label:'Face-off',dur:9000,html:`
+    <div class="eyebrow in acc">Face-off</div>
+    <div class="h in" style="--d:.05">Your ${esc(A.line)} line took ${pct}% of your data money.</div>
+    <div class="split in" style="--d:.15"><i style="width:${Math.max(12,pct)}%">${pct}%</i><i>${100-pct}%</i></div>
+    <div class="duel in" style="--d:.3">${side(A,1)}${side(B,2)}<div class="vs">VS</div></div>`})}
+  const usedPct=D.boughtGB?Math.round(D.usedGB/D.boughtGB*100):0;
+  const hasUse=D.reported>=7;
+  if(hasUse)S.push({theme:'ultraviolet',card:'used',label:'Gigabytes',dur:7000,html:`
+    <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="z" style="display:flex;flex-direction:column;gap:14px">
+      <div class="eyebrow in acc">And you burned through</div>
+      <div class="mega in" style="--d:.05;font-size:clamp(96px,30vw,140px)"><span data-count="usedGB" data-dec="1">0</span></div>
+      <div class="h in acc" style="--d:.1">gigabytes</div>
+      <p class="copy in" style="--d:.25">That's about <b>${N(D.usedGB/3)} hours</b> of HD video, or <b>${(D.avgDayMB/1024).toFixed(1)} GB every day</b> your network reported.</p>
+      ${usedPct?`<span class="chip in" style="--d:.4">${usedPct>100?'You used more than you bought. Bonus data doing overtime.':`You used ${usedPct}% of what you paid for`}</span>`:''}
+    </div>`});
+
+  let heat='',i=0;const lastMo=day(D.usage.length-1).mo,mx=D.topDay?D.topDay.mb:-1;
+  for(let m=0;m<=lastMo;m++){heat+=`<b>${MON[m].toUpperCase()}</b>`;const len=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+    for(let d=0;d<31;d++){if(d>=len||i>=D.usage.length){heat+='<i class="pad"></i>';if(d<len)i++;continue}
+      const v=D.usage[i++];heat+=`<i class="${v<0?'na':v===mx?'tday':'l'+level(v)}" style="--c:${m*3+d*.25}"></i>`}}
+  const q=D.quiet?[day(D.quiet.start),day(D.quiet.end)]:null;
+  if(hasUse)S.push({theme:'mint',card:'year',label:'Calendar',dur:10000,html:`
+    <div class="eyebrow in acc">Every day of your year</div>
+    <div class="h in" style="--d:.05">One square, one day.</div>
+    <div class="heat" role="img" aria-label="Calendar of daily data use in ${y}">${heat}</div>
+    <div class="legend in" style="--d:.5"><span>less</span><span><i class="l1"></i></span><span><i class="l2"></i></span><span><i class="l3"></i></span><span><i class="l4"></i></span><span>more</span><span><i class="tday"></i>your biggest day</span></div>
+    <div class="notes in" style="--d:1.6">
+      <p><b>${D.over2} days</b> over 2 GB.</p>
+      ${q?`<p>Your quietest stretch was <b>${q[0].d} ${MON[q[0].mo]} – ${q[1].d} ${MON[q[1].mo]}</b>. MTN barely heard from you.</p>`:''}
+    </div>`});
+
+  if(td){const hw=D.wdAvg.indexOf(Math.max(...D.wdAvg)),xx=(D.topDay.mb/Math.max(1,D.avgDayMB)).toFixed(1);
+  S.push({theme:'ember',card:'bigday',label:'Biggest day',dur:7500,html:`
+    <div class="eyebrow in acc">Your biggest day</div>
+    <div class="stamp pop" style="--d:.1"><div class="m">${WD[td.wd].slice(0,3).toUpperCase()} · ${MONF[td.mo].toUpperCase()}</div><div class="d">${td.d}</div><div class="m">${y}</div></div>
+    <div class="mega in" style="--d:.4;font-size:clamp(80px,25vw,116px)">${(D.topDay.mb/1024).toFixed(1)}<span style="font-size:.4em"> GB</span></div>
+    <p class="copy in" style="--d:.55">That's <b>${xx}×</b> your normal day. ${hw===td.wd?`It was a ${WD[hw]}, which makes sense, because <b>${WD[hw]}</b> was your heaviest day of the week all year.`:`Overall, <b>${WD[hw]}</b> was your heaviest day of the week.`}</p>`})}
+
+  if(D.first){const f=D.first,p2=n=>String(n).padStart(2,'0');
+    const line=f.mo===0&&f.d===1?`The new year was ${f.h} hours old. You didn't even wait for 2 January.`:f.mo===0&&f.d<=7?`It took you ${f.d-1} days to need data.`:`You held out until ${f.d} ${MONF[f.mo]}. Impressive.`;
+  S.push({theme:'horizon',card:'first',label:'First bundle',dur:7500,html:`
+    <div class="eyebrow in acc">Your first bundle of ${y}</div>
+    <div class="receipt">
+      <div style="text-align:center;font-weight:700;letter-spacing:.2em">*** DATA RECEIPT ***</div><hr>
+      <div class="r"><span>DATE</span><span>${p2(f.d)} ${MON[f.mo].toUpperCase()} ${y}</span></div>
+      <div class="r"><span>TIME</span><span>${p2(f.h)}:${p2(f.mi)}</span></div>
+      <div class="r"><span>PLAN</span><span>${esc(short(f.name).toUpperCase())}</span></div><hr>
+      <div class="r tot"><span>TOTAL</span><span>₦${N(f.price)}</span></div><hr>
+      <div style="text-align:center;font-size:11px">${D.buys-1} MORE TO GO</div>
+    </div>
+    <p class="copy in" style="--d:1.2">${line}</p>`})}
+
+  if(D.top.length>=2) S.push({theme:'candy',card:'guess2',label:'Guess my plan',quiz:1,html:`
+    <div class="eyebrow in">Another one</div>
+    <div class="h in" style="--d:.1">Which plan did you buy the most?</div>
+    <div class="opts in" style="--d:.25">${quizTop().map(opt).join('')}</div>
+    <div class="verdict" aria-live="polite"></div>`});
+
+  if(top) S.push({theme:'rose',card:'top',label:'Top bundles',dur:7500,enter:'ranks',html:`
+    <div class="eyebrow in" style="color:var(--acc2)">Your top bundles</div>
+    <div class="hero1 pop" style="--d:.1">
+      <div class="badge">1<svg viewBox="0 0 102 102" aria-hidden="true"><defs><path id="cp" d="M51,51 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text style="font:700 9px var(--mono);letter-spacing:2px"><textPath href="#cp">· MOST BOUGHT · MOST BOUGHT · MOST BOUGHT </textPath></text></svg></div>
+      <div style="min-width:0"><div class="t">${esc(top[0])}</div><div class="s">${top[1]} TIMES · ₦${N(top[2])}</div></div>
+    </div>
+    <div class="ranks">${D.top.slice(1).map((t,i)=>`<div class="rank in" style="--d:${.3+i*.12}"><span class="n">${i+2}</span><span class="t">${esc(t[0])}</span><span class="c">${t[1]}×</span><div class="bar"><i data-w="${t[1]/top[1]*100}"></i></div></div>`).join('')}</div>`});
+
+  S.push({theme:'orchid',card:'type',label:'Personality',dur:10000,html:`
+    <div class="eyebrow in">Your data personality</div>
+    <div class="card" id="holo">
+      <div class="k">TYPE · ${y}</div>
+      <div class="name">${esc(P.name)}</div>
+      <div style="font-weight:600;font-size:15px;line-height:1.3">${esc(P.blurb)}</div>
+      ${P.traits.map(t=>`<div class="trait"><span>${t[0]}</span><em>${esc(t[1])}</em><div class="m">${Array.from({length:10},(_,k)=>`<i class="${k<t[2]?'f':''}"></i>`).join('')}</div></div>`).join('')}
+    </div>
+    <p class="hint in" style="--d:1;text-align:center;color:var(--ink)">Tilt or drag across the card</p>`});
+
+  S.push({theme:'lime',card:'fumes',label:'Low data',dur:9000,enter:'storm',html:`
+    <div class="eyebrow in acc">Running on fumes</div>
+    <div class="phone" id="phone"></div>
+    <div class="counter"><span class="mega" id="lowN">0</span><span class="h" style="font-size:24px">low-data<br>warnings</span></div>
+    <p class="copy in" style="--d:2.4">${D.low>D.days?'More than one a day. ':''}${D.out?`You ran out <b class="acc">completely ${D.out} times</b>.`:'And somehow you never ran out completely.'}</p>`});
+
+  const bm=D.months.indexOf(Math.max(...D.months)),sorted=[...D.months].sort((a,b)=>b-a);
+  let lastBuyMo=lastMo;D.months.forEach((v,mm)=>{if(v>0&&mm>lastBuyMo)lastBuyMo=mm});
+  const mmax=Math.max(1,...D.months),second=D.months.indexOf(sorted[1]);
+  S.push({theme:'tangerine',card:'months',label:'Months',dur:8000,enter:'eq',html:`
+    <div class="eyebrow in">Month by month</div>
+    <div class="h in" style="--d:.05">${MONF[bm]} was your most expensive month.</div>
+    <div class="eq" id="eq">${D.months.slice(0,lastBuyMo+1).map((v,mm)=>`<div class="${mm===bm?'hi':''}"><span class="v">₦${N(v/1000)}k</span><span data-h="${v/mmax*100}"></span><em>${MON[mm][0]}</em></div>`).join('')}</div>
+    <p class="copy in" style="--d:.3"><b>₦${N(D.months[bm])}</b> spent and <b>${D.monthsGB[bm]} GB</b> used. ${sorted[1]<sorted[0]*.85?'Nothing else this year came close.':`${MONF[second]} was right behind.`}</p>`});
+
+  const hm=Math.max(1,...D.hours);let clock='<circle cx="150" cy="150" r="44" fill="none" stroke-width="1.5"/>';
+  D.hours.forEach((v,h)=>{const a=h/24*360-90;clock+=`<g transform="rotate(${a} 150 150)"><rect class="b ${h===D.peak?'pk':''}" x="200" y="144.5" width="${8+v/hm*86}" height="11" rx="4" style="transition-delay:${.4+h*.04}s"/></g>`});
+  [['12am',0],['6am',6],['12pm',12],['6pm',18]].forEach(([tt,h])=>{const a=(h/24*360-90)*Math.PI/180;clock+=`<text x="${150+Math.cos(a)*30}" y="${150+Math.sin(a)*30+4}" text-anchor="middle">${tt}</text>`});
+  const se=D.streak.len>1?day(D.streak.end):null;
+  S.push({theme:'dusk',card:'clock',label:'Clock',dur:8000,html:`
+    <div class="eyebrow in acc">When you buy</div>
+    <div class="h in" style="--d:.05">Most of your bundles were bought at ${hr(D.peak)}.</div>
+    <svg class="clock" viewBox="0 0 300 300" role="img" aria-label="Purchases by hour of day; the peak is ${hr(D.peak)}">${clock}</svg>
+    <p class="copy in" style="--d:.4">${D.hours[D.wave]?`Then a second wave around <b class="acc">${hr(D.wave)}</b>. `:''}${se?`Your longest streak was <b>${D.streak.len} days in a row</b> of buying, ending ${se.d} ${MONF[se.mo]}.`:''}</p>`});
+
+  const pv=D.prevBorrowN,cv=D.borrowN;let gh,gvv,gc;
+  if(pv==null){gh=cv?`You borrowed data ${cv} time${cv>1?'s':''}.`:'You never borrowed data.';gvv=`<span class="mega">${cv}</span>`;gc=cv?`XtraTime data loans worth <b>₦${N(D.borrowAmt)}</b>.`:'Not one XtraTime data loan all year. Respect.'}
+  else{gh=cv<pv?(cv===0?'You stopped borrowing data.':'You borrowed less data.'):cv>pv?'You leaned on XtraTime more.':'Same borrowing as last year.';
+    gvv=`<span class="mega old">${pv}</span><span class="mega" style="font-size:44px;padding-bottom:12px">→</span><span class="mega">${cv}</span>`;
+    gc=`XtraTime data loans: ${pv} in ${y-1}, ${cv} this year. That's <b>₦${N(D.borrowAmt)}</b> repaid, against ₦${N(D.prevBorrowAmt)} last year.`}
+  S.push({theme:'absinthe',card:'glow',label:'Glow-up',dur:8000,enter:'dots',html:`
+    <div class="eyebrow in">${pv!=null&&cv<pv?'The glow-up':'Borrowing'}</div>
+    <div class="h in" style="--d:.05">${gh}</div>
+    <div class="vs in" style="--d:.15">${gvv}</div>
+    <div class="dots" id="dots" aria-hidden="true" data-keep="${cv}">${'<i></i>'.repeat(Math.min(96,Math.max(pv||0,cv)))}</div>
+    <p class="copy in" style="--d:.4">${gc}</p>`});
+
+  const bt=THEMES.lagoon.tiles;
+  S.push({theme:'lagoon',card:'bits',label:'Little things',dur:7000,html:`
+    <div class="eyebrow in acc">Bits and pieces</div>
+    <div class="h in" style="--d:.05">The little things</div>
+    <div class="bits">
+      <div class="bit pop" style="--d:.15;background:${bt[0]}">${D.beeps?`<b>${D.beeps}</b><small>flash calls with MTN Beep. Call me back, abeg.</small>`:`<b>${D.borrowN}</b><small>data loans. Pay me back, abeg.</small>`}</div>
+      <div class="bit pop" style="--d:.3;background:${bt[3]}"><b>${D.gotShare}</b><small>times someone shared their data with you</small></div>
+      <div class="bit pop" style="--d:.45;background:${bt[1]}"><b>${N(D.points)}</b><small>Pulse points earned</small></div>
+      <div class="bit pop" style="--d:.6;background:${bt[2]}"><b>${D.airtimeN}</b><small>airtime top-ups worth ₦${N(D.airtime)}</small></div>
+    </div>`});
+
+  S.push({theme:'sunset',card:'summary',label:'Summary',dur:0,html:`
+    <div class="sum in">
+      <div>
+        <div class="brand" style="position:static;color:#fff"><s style="height:4px"></s><s style="height:7px"></s><s style="height:10px"></s><s style="height:13px"></s><span>DATA WRAPPED ${y}</span></div>
+        <div class="h" style="margin-top:14px;font-size:40px">${esc(P.name)}</div>
+      </div>
+      <div class="grid">
+        <div><div class="lab">Spent</div><div class="val">₦${N(D.spend)}</div></div>
+        <div><div class="lab">${D.reported>=7?'Used':'Data bought'}</div><div class="val">${D.reported>=7?D.usedGB:D.boughtGB} GB</div></div>
+        <div class="wide"><div class="lab">Top bundles</div><ol>${D.top.slice(0,3).map((t,k)=>`<li><span>0${k+1}</span>${esc(t[0])}</li>`).join('')}</ol></div>
+        <div><div class="lab">Biggest day</div><div class="val">${td?td.d+' '+MON[td.mo]:'–'}</div></div>
+        <div><div class="lab">Biggest month</div><div class="val">${MONF[bm]}</div></div>
+        <div><div class="lab">Low-data texts</div><div class="val">${N(D.low)}</div></div>
+        <div><div class="lab">Peak hour</div><div class="val">${hr(D.peak)}</div></div>
+      </div>
+    </div>
+    <div class="row in" style="--d:.3">
+      <button class="btn" data-share style="background:var(--acc);color:var(--accOn)">Share my Wrapped</button>
+      <button class="btn ghost" data-home>${mine?'Load another':'Make yours'}</button>
+      <button class="btn ghost" data-go="0" style="padding-inline:18px" aria-label="Replay">↺</button>
+    </div>`});
+  return S;
+}
+
+/* ---------- per-slide effects ---------- */
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const enter={
+ spend(s){const r=s.querySelector('#rot'),perDay=D.spend/Math.max(1,D.days);
+  const conv=[`≈ <b>₦${N(perDay)}</b> every single day`,`≈ <b>${N(D.spend/1500)} plates</b> of ₦1,500 jollof`,`≈ <b>${(D.spend/77000).toFixed(1)} months</b> of NYSC allowance`,`across <b>${D.buys} bundles</b>`];
+  r.innerHTML=conv.map(c=>`<div>${c}</div>`).join('');const k=[...r.children];let i=0;k[0].classList.add('show');
+  const step=()=>{k[i].classList.replace('show','gone');i=(i+1)%k.length;k[i].classList.remove('gone');k[i].classList.add('show');later(step,1700)};later(step,1900)},
+ ranks(s){s.querySelectorAll('.bar i').forEach(b=>{b.style.width=0;later(()=>b.style.width=b.dataset.w+'%',700)})},
+ storm(s){const ph=s.querySelector('#phone'),cnt=s.querySelector('#lowN');ph.innerHTML='';let n=0,k=0;
+  const sms=D.sms.length?D.sms:[[1,0,9,0,20]];
+  const add=()=>{const [d,mo,h,mi,mb]=sms[k%sms.length];k++;const el=document.createElement('div');el.className='sms';
+   el.innerHTML=`<div class="f"><span>${esc(sms[(k-1)%sms.length][5]||'Network')}</span><span>${String(d).padStart(2,'0')} ${MON[mo]} ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}</span></div>You have <b>${mb}MB</b> of data left. Buy a bundle to keep browsing.`;
+   ph.appendChild(el);[...ph.children].reverse().forEach((c,j)=>{c.style.transform=`translateY(${-j*74}px) scale(${1-j*.02})`;c.style.opacity=j>4?0:1});
+   if(ph.children.length>7)ph.firstChild.remove()};
+  if(!D.low){cnt.textContent='0';return}
+  const tick=()=>{n=Math.min(D.low,n+(n<30?1:n<120?4:11));cnt.textContent=N(n);if(k<n/6+1)add();if(n<D.low)later(tick,n<30?110:45)};
+  if(reduce){cnt.textContent=N(D.low);add();return}later(tick,500)},
+ eq(s){const b=[...s.querySelectorAll('.eq span[data-h]')];s.classList.remove('settled');let f=0;
+  const jig=()=>{b.forEach(e=>e.style.height=(15+Math.random()*80)+'%');if(++f<9)later(jig,180);else{b.forEach(e=>e.style.height=Math.max(3,e.dataset.h)+'%');later(()=>s.classList.add('settled'),400)}};
+  b.forEach(e=>e.style.height='10%');later(jig,reduce?0:400)},
+ dots(s){const box=s.querySelector('#dots'),keep=+box.dataset.keep,d=[...box.children];d.forEach(x=>x.classList.remove('fade'));
+  later(()=>d.forEach((x,i)=>{if(i>=keep)setTimeout(()=>x.classList.add('fade'),(d.length-1-i)*25)}),1300)}
+};
+
+/* ---------- story engine ---------- */
+let S=[],els=[],fills=[],cur=-1,t0=0,paused=false,pauseStart=0;
+function build(){
+  S=slides();
+  $('slides').innerHTML=S.map(s=>`<section class="slide${THEMES[s.theme].shade?' shade':''}" style="${themeVars(s.theme)}"${s.quiz?' data-quiz':''}><div class="bg${FLOW[THEMES[s.theme].style]?' flow':''}"></div>${s.html}</section>`).join('');
+  els=[...document.querySelectorAll('.slide')];
+  $('bars').innerHTML=S.map(()=>'<i><b></b></i>').join('');fills=[...document.querySelectorAll('.bars b')];
+  $('brandYr').textContent='WRAPPED·'+String(D.year).slice(2);
+  els.forEach(sec=>{if(!sec.hasAttribute('data-quiz'))return;
+    sec.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+      if(sec.classList.contains('answered'))return;sec.classList.add('answered');
+      const right=sec.querySelector('[data-right]');right.classList.add('right');right.insertAdjacentHTML('beforeend','<span>✓</span>');
+      const ok=b===right;if(!ok)b.classList.add('wrong');
+      sec.querySelector('.verdict').textContent=ok?'You know yourself. Respect. 🫡':"Not quite. Let's look at the real numbers 👀";
+      sec.dataset.done=performance.now()}))});
+  const c=$('holo');if(c){
+    c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      c.style.transform=`perspective(700px) rotateY(${(x-.5)*18}deg) rotateX(${(.5-y)*18}deg)`;c.style.setProperty('--gx',x*100+'%');c.style.setProperty('--gy',y*100+'%')});
+    c.addEventListener('pointerleave',()=>c.style.transform='')}
+  cur=-1;cardCache={};buildChips();
+}
+function ensureBg(i){const s=els[i];if(!s||s.dataset.bg)return;s.dataset.bg=1;const b=s.querySelector('.bg');
+  bgURL(S[i].theme).then(u=>{b.style.backgroundImage=`url(${u})`;b.classList.add('ready')})}
+addEventListener('deviceorientation',e=>{const c=$('holo');if(!c||e.gamma==null)return;c.style.setProperty('--gx',50+e.gamma*1.5+'%');c.style.setProperty('--gy',50+(e.beta-45)*1.2+'%')});
+function countUp(el){const end=D[el.dataset.count],dec=+el.dataset.dec||0,pre=el.dataset.pre||'',s=performance.now(),dur=reduce?1:1600;
+ (function f(n){const p=Math.min(1,(n-s)/dur),e=1-Math.pow(1-p,4),v=end*e;el.textContent=pre+(dec?v.toFixed(dec):N(v));if(p<1)requestAnimationFrame(f)})(s)}
+function show(i,x,y){
+ i=Math.max(0,Math.min(els.length-1,i));if(i===cur)return;
+ timers.forEach(clearTimeout);timers=[];
+ els.forEach(s=>s.classList.remove('prev'));
+ if(cur>=0){els[cur].classList.remove('on');els[cur].classList.add('prev')}
+ const s=els[i];s.style.setProperty('--x',(x??50)+'%');s.style.setProperty('--y',(y??50)+'%');
+ ensureBg(i);ensureBg(i+1);ensureBg(i-1);
+ s.classList.remove('on');void s.offsetWidth;s.classList.add('on');
+ if(s.hasAttribute('data-quiz')){s.classList.remove('answered');delete s.dataset.done;s.querySelectorAll('.opt').forEach(o=>{o.classList.remove('right','wrong');o.querySelector('span')?.remove()});s.querySelector('.verdict').textContent=''}
+ cur=i;fills.forEach((f,j)=>f.style.width=j<cur?'100%':'0');
+ const t=THEMES[S[i].theme];stage.style.setProperty('--top',t.top);stage.style.setProperty('--topOn',t.topOn);
+ $('shareBtn').hidden=false;
+ s.querySelectorAll('[data-count]').forEach(countUp);
+ if(S[i].enter)enter[S[i].enter](s);
+ t0=performance.now();
+}
+const sheetOpen=()=>document.querySelector('.sheet.open');
+function frame(n){
+ if(!paused&&!sheetOpen()&&$('landing').hidden&&cur>=0){const s=els[cur];let p;
+  if(s.hasAttribute('data-quiz'))p=s.dataset.done?Math.min(1,(n-s.dataset.done)/2600):0;
+  else p=S[cur].dur?(n-t0)/S[cur].dur:0;
+  fills[cur].style.width=Math.min(100,p*100)+'%';
+  if(p>=1&&cur<els.length-1)show(cur+1);}
+ requestAnimationFrame(frame)}
+const stage=$('stage');let downAt=0;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.sheet'))return;downAt=performance.now();paused=true;pauseStart=downAt});
+stage.addEventListener('pointercancel',()=>{paused=false});
+stage.addEventListener('pointerup',e=>{
+ if(e.target.closest('.sheet'))return;
+ const now=performance.now(),held=now-downAt;if(paused){paused=false;t0+=now-pauseStart}
+ const r=stage.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*100,py=(e.clientY-r.top)/r.height*100;
+ const go=e.target.closest('[data-go]');if(go)return show(+go.dataset.go,px,py);
+ if(e.target.closest('[data-mine]'))return openSheet('mineSheet');
+ if(e.target.closest('[data-home]'))return goHome();
+ if(e.target.closest('[data-share]'))return openShare('summary');
+ if(e.target.closest('button,label,.card')||held>280)return;
+ show(px<30?cur-1:cur+1,px,py);
+});
+$('shareBtn').addEventListener('click',()=>openShare(S[cur].card));
+addEventListener('keydown',e=>{if(sheetOpen()){if(e.key==='Escape')closeSheets();return}if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+
+/* ---------- sheets ---------- */
+let lastFocus=null;
+function openSheet(id){lastFocus=document.activeElement;$(id).classList.add('open');$(id).querySelector('.x').focus()}
+function closeSheets(){document.querySelectorAll('.sheet.open').forEach(s=>s.classList.remove('open'));lastFocus?.focus?.()}
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))closeSheets()}));
+
+/* ---------- share cards (1080×1920, same palettes as the slides) ---------- */
+const DISP='"Bricolage Grotesque", system-ui, sans-serif',MONO='"Space Mono", ui-monospace, monospace';
+let cardCache={},fontsReady=null;
+function loadFonts(){return fontsReady||=Promise.all(['800 120px "Bricolage Grotesque"','600 40px "Bricolage Grotesque"','700 30px "Space Mono"'].map(f=>document.fonts.load(f).catch(()=>{})))}
+function font(x,w,s,f){x.font=`${w} ${s}px ${f}`}
+function fit(x,w,t,s,maxW,f=DISP){let z=s;font(x,w,z,f);while(x.measureText(t).width>maxW&&z>20){z-=4;font(x,w,z,f)}return z}
+function wrap(x,t,X,Y,maxW,lh){const words=t.split(' ');let line='',yy=Y;for(const w of words){const tt=line?line+' '+w:w;if(x.measureText(tt).width>maxW&&line){x.fillText(line,X,yy);line=w;yy+=lh}else line=tt}if(line)x.fillText(line,X,yy);return yy+lh}
+function rr(x,X,Y,W,H,r){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,r):x.rect(X,Y,W,H)}
+function frameCard(x,k){const t=THEMES[k];paint(x,1080,1920,k);x.textBaseline='alphabetic';
+ [16,28,40,52].forEach((h,i)=>{x.fillStyle=t.top;rr(x,80+i*20,140-h,12,h,3);x.fill()});
+ font(x,700,30,MONO);x.fillText(`DATA WRAPPED ${D.year}`,180,138);return t}
+let LINK=(()=>{try{return localStorage.getItem('dw-link')!=='0'}catch{return true}})();
+function footer(x,t){const s=LINK?'MAKE YOURS → '+INVITE.replace('https://',''):`DATA WRAPPED ${D.year} · COMING SOON`;font(x,700,26,MONO);
+ const w=x.measureText(s).width+56;x.fillStyle=t.fg;rr(x,80,1790,w,64,32);x.fill();x.fillStyle=t.on;x.fillText(s,108,1831)}
+function eyebrow(x,tx,Y,c){x.fillStyle=c;font(x,700,34,MONO);x.fillText(tx.toUpperCase().split('').join(String.fromCharCode(8202)),80,Y)}
+
+function guessCard(x,k,q,opts){const t=frameCard(x,k);eyebrow(x,'Guess',380,t.fg);x.fillStyle=t.fg;font(x,800,100,DISP);let yy=wrap(x,q,76,500,930,100)+20;
+ opts.forEach(o=>{x.fillStyle=t.ghost;rr(x,80,yy,920,150,36);x.fill();x.strokeStyle=t.fg;x.lineWidth=5;x.stroke();x.fillStyle=t.fg;fit(x,800,o.label,72,840);x.fillText(o.label,120,yy+100);yy+=180});
+ font(x,700,48,DISP);x.fillText('Answer coming soon 👀',80,yy+60);footer(x,t)}
+const DRAW={
+ duel(x){const t=frameCard(x,'amber');if(D.lines.length<2){footer(x,t);return}const [A,B]=duelPair(),pct=duelPct(A,B),rows=duelRows(A,B);
+  eyebrow(x,'Face-off',380,t.acc);x.fillStyle=t.fg;font(x,800,100,DISP);let yy=wrap(x,`My ${A.line} line took ${pct}% of my data money.`,76,500,930,100)+10;
+  const wA=Math.max(120,920*pct/100-5);x.fillStyle=t.acc;rr(x,80,yy,wA,64,32);x.fill();x.fillStyle=t.soft;rr(x,80+wA+10,yy,Math.max(120,920-wA-10),64,32);x.fill();
+  font(x,700,28,MONO);x.fillStyle=t.accOn;x.fillText(pct+'%',108,yy+43);x.fillStyle=t.fg;x.textAlign='right';x.fillText((100-pct)+'%',972,yy+43);x.textAlign='left';yy+=110;
+  [[A,80],[B,560]].forEach(([L,X])=>{x.fillStyle='rgba(0,0,0,.28)';rr(x,X,yy,440,1790-40-yy,36);x.fill();x.fillStyle=t.fg;fit(x,800,L.line,56,330);x.fillText(L.line,X+30,yy+80)});
+  x.fillStyle=t.acc;x.beginPath();x.arc(540,yy+58,44,0,7);x.fill();x.fillStyle=t.accOn;font(x,800,32,DISP);x.textAlign='center';x.fillText('VS',540,yy+70);x.textAlign='left';
+  const step=Math.min(120,(1790-60-yy-130)/rows.length);let ry=yy+150;
+  rows.forEach(r=>{[[1,110],[2,590]].forEach(([k,X])=>{x.fillStyle=t.fg;x.globalAlpha=.7;font(x,700,22,MONO);x.fillText(r[0].toUpperCase(),X,ry);x.globalAlpha=1;x.fillStyle=r[3]===k?t.acc:t.fg;fit(x,800,r[k],48,380);x.fillText(r[k],X,ry+54)});ry+=step});
+  footer(x,t)},
+ cover(x){const t=frameCard(x,'neon');
+  const band=(txt,yy,rot,bg)=>{x.save();x.translate(540,yy);x.rotate(rot);x.fillStyle=bg;x.fillRect(-900,-66,1800,132);x.fillStyle=t.on;font(x,800,92,DISP);x.textBaseline='middle';x.fillText(txt.repeat(5),-880,8);x.restore();x.textBaseline='alphabetic'};
+  band(`DATA WRAPPED · ${D.year} · `,330,-.14,t.acc2);
+  [[.25,t.c[1]],[.5,t.c[2]],[.75,t.c[3]],[1,t.fg]].forEach(([h,c],i)=>{x.fillStyle=c;rr(x,80+i*110,1000-440*h,80,440*h,14);x.fill()});
+  x.fillStyle=t.fg;font(x,800,180,DISP);x.fillText('My year',74,1200);x.fillText('in data.',74,1370);
+  font(x,600,46,DISP);wrap(x,`${D.days} days. ${D.buys} bundles. ${N(D.low)} "you have 20MB left" texts.`,80,1470,900,60);
+  band(`${short(D.top[0]?D.top[0][0]:'DATA').toUpperCase()} · 2-DAY · `,1640,.08,t.acc);footer(x,t)},
+ guess(x){guessCard(x,'sky',`How much do you think I spent on data in ${D.year}?`,quizSpend())},
+ guess2(x){guessCard(x,'candy','Which plan do you think I bought the most?',quizTop())},
+ used(x){const t=frameCard(x,'ultraviolet');for(let i=0;i<5;i++){x.strokeStyle=rgba(t.acc,.5-i*.09);x.lineWidth=4;x.beginPath();x.arc(1000,900,140+i*120,0,7);x.stroke()}
+  eyebrow(x,'I burned through',420,t.acc);x.fillStyle=t.fg;const tx=String(D.usedGB);fit(x,800,tx,380,900);x.fillText(tx,70,760);
+  x.fillStyle=t.acc;font(x,800,140,DISP);x.fillText('gigabytes',76,920);
+  x.fillStyle=t.fg;font(x,600,50,DISP);const yy=wrap(x,`That's about ${N(D.usedGB/3)} hours of HD video, or ${(D.avgDayMB/1024).toFixed(1)} GB every day.`,80,1060,900,64);
+  const pct=D.boughtGB?Math.round(D.usedGB/D.boughtGB*100):0;if(pct){const s=pct>100?'I used more than I bought':`I used ${pct}% of what I paid for`;font(x,700,34,MONO);const w=x.measureText(s).width+80;x.fillStyle=t.acc;rr(x,80,yy+20,w,90,45);x.fill();x.fillStyle=t.accOn;x.fillText(s,120,yy+78)}
+  footer(x,t)},
+ bigday(x){const t=frameCard(x,'ember');if(!D.topDay){footer(x,t);return}const td=day(D.topDay.i);eyebrow(x,'My biggest day',400,t.acc);
+  x.save();x.translate(80,480);x.rotate(-.1);x.strokeStyle=t.fg;x.lineWidth=10;rr(x,0,0,460,520,36);x.stroke();x.fillStyle=t.fg;x.textAlign='center';
+  font(x,700,40,MONO);x.fillText(`${WD[td.wd].slice(0,3).toUpperCase()} · ${MONF[td.mo].toUpperCase()}`,230,90);font(x,800,300,DISP);x.fillText(td.d,230,380);font(x,700,40,MONO);x.fillText(D.year,230,470);x.restore();x.textAlign='left';
+  x.fillStyle=t.fg;font(x,800,300,DISP);const g=(D.topDay.mb/1024).toFixed(1);x.fillText(g,70,1340);const gw=x.measureText(g).width;font(x,800,120,DISP);x.fillText('GB',96+gw,1340);
+  font(x,600,52,DISP);wrap(x,`That's ${(D.topDay.mb/Math.max(1,D.avgDayMB)).toFixed(1)}× my normal day. It was a ${WD[td.wd]}.`,80,1460,900,66);footer(x,t)},
+ first(x){const t=frameCard(x,'horizon'),f=D.first;if(!f){footer(x,t);return}const p2=n=>String(n).padStart(2,'0');eyebrow(x,`My first bundle of ${D.year}`,400,t.acc);
+  x.save();x.translate(130,470);x.rotate(.035);x.fillStyle=t.slip;x.beginPath();x.moveTo(0,0);x.lineTo(820,0);x.lineTo(820,740);for(let zx=820;zx>0;zx-=41){x.lineTo(zx-20.5,762);x.lineTo(zx-41,740)}x.closePath();x.fill();
+  x.fillStyle=INK;font(x,700,34,MONO);x.textAlign='center';x.fillText('*** DATA RECEIPT ***',410,90);x.textAlign='left';
+  const row=(a,b,yy,sz=34)=>{font(x,700,sz,MONO);x.fillText(a,50,yy);x.textAlign='right';x.fillText(b,770,yy);x.textAlign='left'};
+  const dash=yy=>{x.setLineDash([14,10]);x.strokeStyle='rgba(13,10,18,.35)';x.lineWidth=4;x.beginPath();x.moveTo(50,yy);x.lineTo(770,yy);x.stroke();x.setLineDash([])};
+  dash(140);row('DATE',`${p2(f.d)} ${MON[f.mo].toUpperCase()} ${D.year}`,220);row('TIME',`${p2(f.h)}:${p2(f.mi)}`,300);row('PLAN',short(f.name).toUpperCase(),380);dash(440);row('TOTAL','₦'+N(f.price),540,48);dash(600);
+  font(x,700,28,MONO);x.textAlign='center';x.fillText(`${D.buys-1} MORE TO GO`,410,690);x.textAlign='left';x.restore();
+  x.fillStyle=t.fg;font(x,600,54,DISP);wrap(x,f.mo===0&&f.d===1?`The new year was ${f.h} hours old. I didn't even wait for 2 January.`:`I held out until ${f.d} ${MONF[f.mo]}.`,80,1400,900,68);footer(x,t)},
+ fumes(x){const t=frameCard(x,'lime');eyebrow(x,'Running on fumes',400,t.acc);
+  (D.sms.length?D.sms:[[1,0,9,0,20]]).slice(0,4).forEach(([d,mo,h,mi,mb,net],i)=>{const Y=460+i*190,a=.55+i*.15,p2=n=>String(n).padStart(2,'0');x.globalAlpha=a;
+   x.fillStyle='rgba(11,11,11,.85)';rr(x,80,Y,920,160,34);x.fill();x.strokeStyle=rgba(t.acc,.35);x.lineWidth=2;x.stroke();
+   x.fillStyle=t.fg;font(x,700,26,MONO);x.globalAlpha=a*.7;x.fillText(net||'Network',115,Y+48);x.textAlign='right';x.fillText(`${p2(d)} ${MON[mo]} ${p2(h)}:${p2(mi)}`,965,Y+48);x.textAlign='left';x.globalAlpha=a;
+   font(x,600,38,DISP);x.fillText('You have ',115,Y+112);const w=x.measureText('You have ').width;x.fillStyle=t.acc;font(x,800,38,DISP);x.fillText(mb+'MB',115+w,Y+112);const w2=x.measureText(mb+'MB').width;
+   x.fillStyle=t.fg;font(x,600,38,DISP);x.fillText(' of data left…',115+w+w2,Y+112)});x.globalAlpha=1;
+  x.fillStyle=t.acc;font(x,800,330,DISP);x.fillText(N(D.low),70,1500);x.fillStyle=t.fg;font(x,800,72,DISP);x.fillText('low-data warnings',80,1600);
+  font(x,600,46,DISP);x.fillText(D.out?`I ran out completely ${D.out} times.`:'Somehow I never ran out completely.',80,1690);footer(x,t)},
+ months(x){const t=frameCard(x,'tangerine'),bm=D.months.indexOf(Math.max(...D.months)),mx=Math.max(1,...D.months);let last=day(D.usage.length-1).mo;D.months.forEach((v,m)=>{if(v>0&&m>last)last=m});
+  eyebrow(x,'Month by month',380,t.fg);x.fillStyle=t.fg;font(x,800,110,DISP);wrap(x,`${MONF[bm]} was my most expensive month.`,76,510,930,110);
+  const n=last+1,gap=14,bw=(920-gap*(n-1))/n,base=1500,hh=600;D.months.slice(0,n).forEach((v,m)=>{const h=Math.max(10,hh*v/mx),X=80+m*(bw+gap);x.fillStyle=m===bm?t.fg:t.soft;rr(x,X,base-h,bw,h,14);x.fill();
+   x.fillStyle=t.fg;font(x,700,28,MONO);x.textAlign='center';x.fillText(MON[m][0],X+bw/2,base+50);if(m===bm)x.fillText('₦'+N(v/1000)+'k',X+bw/2,base-h-24);x.textAlign='left'});
+  font(x,600,48,DISP);x.fillText(`₦${N(D.months[bm])} spent and ${D.monthsGB[bm]} GB used.`,80,1680);footer(x,t)},
+ clock(x){const t=frameCard(x,'dusk'),mx=Math.max(1,...D.hours),cx=540,cy=1130;eyebrow(x,'When I buy',380,t.acc);x.fillStyle=t.fg;font(x,800,104,DISP);wrap(x,`Most of my bundles were bought at ${hr(D.peak)}.`,76,500,930,104);
+  x.strokeStyle=t.soft;x.lineWidth=4;x.beginPath();x.arc(cx,cy,135,0,7);x.stroke();
+  D.hours.forEach((v,h)=>{x.save();x.translate(cx,cy);x.rotate((h/24*360-90)*Math.PI/180);x.fillStyle=h===D.peak?t.acc:t.soft;rr(x,150,-16,24+v/mx*250,32,12);x.fill();x.restore()});
+  x.fillStyle=t.fg;font(x,700,30,MONO);x.textAlign='center';[['12am',0],['6am',6],['12pm',12],['6pm',18]].forEach(([s2,h])=>{const a=(h/24*360-90)*Math.PI/180;x.fillText(s2,cx+Math.cos(a)*88,cy+Math.sin(a)*88+10)});x.textAlign='left';
+  font(x,600,50,DISP);if(D.hours[D.wave])x.fillText(`Then a second wave around ${hr(D.wave)}.`,80,1640);footer(x,t)},
+ glow(x){const t=frameCard(x,'absinthe'),pv=D.prevBorrowN,cv=D.borrowN;eyebrow(x,pv!=null&&cv<pv?'The glow-up':'Borrowing',380,t.top);
+  x.fillStyle=t.fg;font(x,800,110,DISP);const gh=pv==null?(cv?`I borrowed data ${cv} times.`:'I never borrowed data.'):cv<pv?(cv?'I borrowed less data.':'I stopped borrowing data.'):cv>pv?'I leaned on XtraTime more.':'Same borrowing as last year.';
+  const yy=wrap(x,gh,76,520,930,110);font(x,800,300,DISP);let X=70;
+  if(pv!=null){x.globalAlpha=.38;x.fillText(pv,X,yy+250);const w=x.measureText(String(pv)).width;x.fillRect(X,yy+130,w,18);x.globalAlpha=1;X+=w+40;font(x,800,140,DISP);x.fillText('→',X,yy+220);X+=x.measureText('→').width+40;font(x,800,300,DISP)}
+  x.fillText(cv,X,yy+250);const n=Math.min(96,Math.max(pv||0,cv));
+  for(let i=0;i<n;i++){x.globalAlpha=i<cv?1:.16;x.beginPath();x.arc(110+(i%12)*74,yy+380+Math.floor(i/12)*74,i<cv?27:17,0,7);x.fill()}x.globalAlpha=1;
+  font(x,600,44,DISP);wrap(x,pv!=null?`XtraTime data loans: ${pv} in ${D.year-1}, ${cv} this year.`:`XtraTime loans worth ₦${N(D.borrowAmt)}.`,80,yy+380+Math.ceil(n/12)*74+50,900,58);footer(x,t)},
+ bits(x){const t=frameCard(x,'lagoon'),bt=t.tiles;eyebrow(x,'Bits and pieces',400,t.acc);x.fillStyle=t.fg;font(x,800,120,DISP);x.fillText('The little things',76,540);
+  [D.beeps?[D.beeps,'flash calls with MTN Beep. Call me back, abeg.',bt[0]]:[D.borrowN,'data loans. Pay me back, abeg.',bt[0]],[D.gotShare,'times someone shared their data with me',bt[3]],[N(D.points),'Pulse points earned',bt[1]],[D.airtimeN,`airtime top-ups worth ₦${N(D.airtime)}`,bt[2]]].forEach(([n,l,c],i)=>{
+   const X=80+(i%2)*470,Y=640+Math.floor(i/2)*500;x.fillStyle=c;rr(x,X,Y,450,470,44);x.fill();x.fillStyle=INK;font(x,800,150,DISP);x.fillText(n,X+40,Y+170);font(x,600,42,DISP);wrap(x,l,X+40,Y+250,370,54)});footer(x,t)},
+ spend(x){const t=frameCard(x,'citrus');eyebrow(x,'I spent',400,t.fg);
+  const tx='₦'+N(D.spend);fit(x,800,tx,280,920);x.fillText(tx,74,640);
+  font(x,800,84,DISP);x.fillText(`on data in ${D.year}`,80,760);
+  const tc=tileColors(),n=Math.min(tc.length,400),cw=Math.floor((920-19*8)/20);
+  tc.slice(0,n).forEach((c,i)=>{x.fillStyle=t.tiles[c];rr(x,80+(i%20)*(cw+8),840+Math.floor(i/20)*(cw+8),cw,cw,5);x.fill()});
+  let yy=840+Math.ceil(n/20)*(cw+8)+50;font(x,600,40,DISP);x.fillStyle=t.fg;
+  wrap(x,`That's about ₦${N(D.spend/Math.max(1,D.days))} a day, across ${D.buys} bundles. Each square is one bundle.`,80,yy+10,900,52);
+  footer(x,t)},
+ year(x){const t=frameCard(x,'mint');eyebrow(x,`My ${D.year} in data`,360,t.acc);x.fillStyle=t.fg;
+  const tx=D.usedGB+' GB';fit(x,800,tx,260,920);x.fillText(tx,74,580);font(x,600,46,DISP);x.fillText('used. One square, one day:',80,660);
+  const lastMo=day(D.usage.length-1).mo,cs=24,g=4,X0=170,Y0=720,H=t.heat;
+  let i=0;for(let m=0;m<=lastMo;m++){font(x,700,24,MONO);x.fillStyle=t.fg;x.globalAlpha=.7;x.fillText(MON[m].toUpperCase(),80,Y0+m*(cs+g)+20);x.globalAlpha=1;
+   const len=new Date(Date.UTC(D.year,m+1,0)).getUTCDate();
+   for(let d=0;d<len&&i<D.usage.length;d++){const v=D.usage[i++],X=X0+d*(cs+g),Y=Y0+m*(cs+g);
+    if(v<0){x.strokeStyle=H[5];x.lineWidth=2;rr(x,X+1,Y+1,cs-2,cs-2,4);x.stroke();continue}
+    const isTop=D.topDay&&v===D.topDay.mb;x.fillStyle=isTop?H[6]:H[level(v)];rr(x,X,Y,cs,cs,4);x.fill();
+    if(isTop){x.strokeStyle=t.fg;x.lineWidth=4;rr(x,X-3,Y-3,cs+6,cs+6,6);x.stroke()}}}
+  let yy=Y0+(lastMo+1)*(cs+g)+90;x.fillStyle=t.fg;
+  if(D.topDay){const td=day(D.topDay.i);x.fillStyle=t.acc;font(x,700,30,MONO);x.fillText('BIGGEST DAY',80,yy);x.fillStyle=t.fg;font(x,800,86,DISP);x.fillText(`${td.d} ${MONF[td.mo]}  ·  ${gb(D.topDay.mb)}`,80,yy+90);yy+=170}
+  font(x,600,44,DISP);wrap(x,`${D.over2} days over 2 GB. About ${(D.avgDayMB/1024).toFixed(1)} GB on a normal day.`,80,yy+10,920,56);
+  footer(x,{...t,foot:'#04140F'})},
+ top(x){const t=frameCard(x,'rose');eyebrow(x,'My top bundles',380,t.acc2);
+  const tp=D.top[0];if(!tp){footer(x,t);return}
+  x.fillStyle=t.acc;rr(x,80,440,920,300,40);x.fill();x.fillStyle=t.accOn;x.beginPath();x.arc(230,590,100,0,7);x.fill();
+  x.fillStyle=t.acc;font(x,800,130,DISP);x.textAlign='center';x.fillText('1',230,636);x.textAlign='left';
+  x.fillStyle=t.accOn;fit(x,800,tp[0],72,620);x.fillText(tp[0],370,590);font(x,700,30,MONO);x.fillText(`${tp[1]} TIMES · ₦${N(tp[2])}`,370,650);
+  D.top.slice(1).forEach((r,i)=>{const Y=860+i*190;x.fillStyle=t.fg;font(x,800,64,DISP);x.fillText(i+2,80,Y+20);fit(x,700,r[0],52,620);x.fillText(r[0],170,Y+14);
+   font(x,700,30,MONO);x.globalAlpha=.75;x.textAlign='right';x.fillText(r[1]+'×',1000,Y+14);x.textAlign='left';x.globalAlpha=1;
+   x.fillStyle=t.soft;rr(x,170,Y+50,830,16,8);x.fill();x.fillStyle=t.acc2;rr(x,170,Y+50,Math.max(16,830*r[1]/tp[1]),16,8);x.fill()});
+  footer(x,t)},
+ type(x){const P=persona(),t=frameCard(x,'orchid');eyebrow(x,'My data personality',360,t.fg);
+  const g=x.createLinearGradient(80,420,1000,1660);t.card.forEach((c,i)=>g.addColorStop(i/3,c));
+  x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=60;x.shadowOffsetY=30;x.fillStyle=g;rr(x,80,420,920,1240,56);x.fill();x.restore();
+  const sh=x.createLinearGradient(80,420,1000,1660);sh.addColorStop(.3,'rgba(255,255,255,0)');sh.addColorStop(.45,'rgba(255,255,255,.4)');sh.addColorStop(.6,'rgba(255,255,255,0)');x.fillStyle=sh;rr(x,80,420,920,1240,56);x.fill();
+  x.fillStyle=INK;font(x,700,28,MONO);x.fillText(`TYPE · ${D.year}`,140,510);
+  const words=P.name.split(' ');let yy=650;const half=Math.ceil(words.length/2);
+  [words.slice(0,half).join(' '),words.slice(half).join(' ')].filter(Boolean).forEach(l=>{fit(x,800,l,150,800);x.fillText(l,136,yy);yy+=140});
+  font(x,600,38,DISP);yy=wrap(x,P.blurb,140,yy+10,800,50)+20;
+  P.traits.forEach(([l,em,v])=>{x.fillStyle=INK;font(x,700,36,DISP);x.fillText(l,140,yy);font(x,700,24,MONO);x.globalAlpha=.75;x.textAlign='right';x.fillText(em,940,yy);x.textAlign='left';x.globalAlpha=1;
+   for(let k=0;k<10;k++){x.fillStyle=k<v?INK:'rgba(13,10,18,.16)';rr(x,140+k*81,yy+22,73,18,4);x.fill()}yy+=105});
+  footer(x,t)},
+ summary(x){const P=persona(),td=D.topDay?day(D.topDay.i):null,bm=D.months.indexOf(Math.max(...D.months)),t=frameCard(x,'sunset');
+  x.fillStyle=t.glass;rr(x,56,280,968,1440,56);x.fill();x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.stroke();
+  eyebrow(x,'My year in data',380,t.acc);x.fillStyle='#fff';
+  const words=P.name.split(' ');let yy=530;const half=Math.ceil(words.length/2);
+  [words.slice(0,half).join(' '),words.slice(half).join(' ')].filter(Boolean).forEach(l=>{fit(x,800,l,150,880);x.fillText(l,76,yy);yy+=140});
+  const cell=(lab,val,X,Y,w=400)=>{x.fillStyle=t.acc;font(x,700,26,MONO);x.fillText(lab.toUpperCase(),X,Y);x.fillStyle='#fff';fit(x,800,val,74,w);x.fillText(val,X,Y+80)};
+  yy+=30;cell('Spent','₦'+N(D.spend),100,yy);cell(D.reported>=7?'Used':'Data bought',(D.reported>=7?D.usedGB:D.boughtGB)+' GB',560,yy);yy+=180;
+  x.fillStyle=t.acc;font(x,700,26,MONO);x.fillText('TOP BUNDLES',100,yy);x.fillStyle='#fff';
+  D.top.slice(0,3).forEach((tp,i)=>{font(x,700,26,MONO);x.globalAlpha=.6;x.fillText('0'+(i+1),100,yy+70+i*66);x.globalAlpha=1;fit(x,700,tp[0],46,780);x.fillText(tp[0],170,yy+70+i*66)});
+  yy+=300;cell('Biggest day',td?`${td.d} ${MON[td.mo]}`:'–',100,yy);cell('Biggest month',MONF[bm],560,yy);yy+=180;
+  cell('Low-data texts',N(D.low),100,yy);cell('Peak hour',hr(D.peak),560,yy);
+  footer(x,t)},
+ invite(x){const t=frameCard(x,'reef');eyebrow(x,"You're invited",380,'#FFFFFF');
+  x.fillStyle=t.fg;let yy=560;['Make your','own Data','Wrapped.'].forEach(l=>{fit(x,800,l,170,920);x.fillText(l,74,yy);yy+=160});
+  font(x,600,44,DISP);yy=wrap(x,'See how much you really spent on data this year, your top bundles and your data personality.',80,yy+20,900,58)+40;
+  [['1','Install SMS Backup & Restore (Android)'],['2','Back up your messages'],['3','Open the link and pick the file']].forEach(([n,tx])=>{
+   x.fillStyle=INK;x.beginPath();x.arc(120,yy-14,36,0,7);x.fill();x.fillStyle=t.on;font(x,800,40,DISP);x.textAlign='center';x.fillText(n,120,yy);x.textAlign='left';
+   x.fillStyle=INK;font(x,700,40,DISP);x.fillText(tx,184,yy);yy+=100});
+  x.fillStyle=INK;rr(x,80,yy+20,920,150,30);x.fill();x.fillStyle=t.on;font(x,700,28,MONO);x.fillText('OPEN',120,yy+80);fit(x,700,INVITE.replace('https://',''),36,840,MONO);x.fillText(INVITE.replace('https://',''),120,yy+130);
+  x.fillStyle=INK;font(x,600,32,DISP);x.fillText('🔒 Your texts never leave your phone.',80,yy+250)}
+};
+async function cardBlob(id){
+  if(cardCache[id])return cardCache[id];
+  await loadFonts();const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');DRAW[id](x);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));return cardCache[id]={blob,url:URL.createObjectURL(blob)};
+}
+let current='summary',dl=null;const inClaude=!!window.claude?.use;
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch{dl=null}
+  if(!dl&&inClaude){$('saveImg').hidden=$('saveAll').hidden=true;$('shareHelp').textContent='Press and hold the picture to save it, then post it on your WhatsApp Status or Instagram story.'}
+  if(!inClaude&&navigator.canShare)$('saveImg').textContent='Share image'})();
+/* tiny .zip writer (stored, no compression: PNGs are already compressed) */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return ~c>>>0};
+async function zipFiles(files){const parts=[],central=[],enc=new TextEncoder();let off=0;
+  for(const f of files){const data=new Uint8Array(await f.blob.arrayBuffer()),name=enc.encode(f.name),crc=crc32(data),n=data.length;
+    const h=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20,2],[12,0x21,2],[14,crc,4],[18,n,4],[22,n,4],[26,name.length,2]].forEach(([o,v,z])=>z===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+    const c=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[14,0x21,2],[16,crc,4],[20,n,4],[24,n,4],[28,name.length,2],[42,off,4]].forEach(([o,v,z])=>z===4?c.setUint32(o,v,true):c.setUint16(o,v,true));
+    parts.push(h,name,data);central.push(c,name);off+=30+name.length+n}
+  const cs=central.reduce((a,p)=>a+p.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,e],{type:'application/zip'})}
+async function saveFile(name,blob,st){
+  if(dl){try{const r=await dl.save({filename:name,data:blob});if(r.status==='saved')st.textContent='Saved. Now post it 🎉'}
+    catch(e){const code=e&&e.code;st.textContent=code==='declined'?'Not saved.':code==='rate_limited'?'One moment, then try again.':"Saving isn't available here. Press and hold the picture instead.";
+      if(['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(code))$('saveImg').hidden=$('saveAll').hidden=true}return}
+  const file=new File([blob],name,{type:blob.type});
+  if(!inClaude&&name.endsWith('.png')&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();st.textContent='Saved. Now post it 🎉'}
+function buildChips(){const list=S.map(s=>[s.card,s.label]);if(LINK)list.push(['invite','Invite']);
+  $('cardChips').innerHTML=list.map(([id,l])=>`<button class="chip-b" data-card="${id}" aria-pressed="${id===current}">${esc(l)}</button>`).join('');
+  $('copyLink').hidden=!LINK;$('linkTog').checked=LINK;$('saveAll').textContent=`Save all ${list.length} pictures (one .zip file)`}
+$('linkTog').addEventListener('change',e=>{LINK=e.target.checked;try{localStorage.setItem('dw-link',LINK?'1':'0')}catch{}
+  cardCache={};buildChips();pickCard(current==='invite'&&!LINK?'summary':current)});
+$('cardChips').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b)pickCard(b.dataset.card)});
+async function pickCard(id){current=id;$('shareStatus').textContent='';
+  document.querySelectorAll('[data-card]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.card===id));
+  document.querySelector(`[data-card="${id}"]`)?.scrollIntoView({inline:'center',block:'nearest'});
+  $('saveImg').disabled=true;const c=await cardBlob(id);if(current!==id)return;$('shareImg').src=c.url;$('saveImg').disabled=false}
+function openShare(id){openSheet('shareSheet');pickCard(DRAW[id]?id:'summary')}
+$('saveImg').addEventListener('click',()=>{const c=cardCache[current];if(c)saveFile(`data-wrapped-${D.year}-${current}.png`,c.blob,$('shareStatus'))});
+const allIds=()=>S.map(s=>s.card).concat(LINK?['invite']:[]);
+$('saveAll').addEventListener('click',async e=>{const b=e.currentTarget,st=$('shareStatus'),ids=allIds(),files=[];b.disabled=true;
+  try{for(let i=0;i<ids.length;i++){st.textContent=`Making picture ${i+1} of ${ids.length}…`;const c=await cardBlob(ids[i]);files.push({name:`${String(i+1).padStart(2,'0')}-${ids[i]}.png`,blob:c.blob})}
+    st.textContent='Packing them into one file…';await saveFile(`data-wrapped-${D.year}-all.zip`,await zipFiles(files),st)}
+  catch{st.textContent="Couldn't make the pictures. Try again."}finally{b.disabled=false}});
+$('copyLink').addEventListener('click',()=>{const st=$('shareStatus'),txt=`Make your own Data Wrapped 👉 ${INVITE}`;
+  const fallback=()=>{st.textContent=INVITE;const r=document.createRange();r.selectNodeContents(st);const s=getSelection();s.removeAllRanges();s.addRange(r)};
+  try{navigator.clipboard.writeText(txt).then(()=>st.textContent='Invite link copied. Paste it with your picture.',fallback)}catch{fallback()}});
+
+/* ---------- make yours ---------- */
+let SIMS=1;
+document.querySelectorAll('[data-sims]').forEach(b=>b.addEventListener('click',()=>{SIMS=+b.dataset.sims;document.querySelectorAll('[data-sims]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+function readBackup(f,st,done){if(!f)return;st.textContent='Reading your texts…';
+  const rd=new FileReader();rd.onerror=()=>st.textContent="Couldn't open that file. Try picking it again.";
+  rd.onload=()=>setTimeout(()=>{let r;try{r=WrapCore.fromXml(String(rd.result))}catch{r={error:'bad'}}
+    if(r.error==='empty'||r.error==='bad'){st.textContent="That doesn't look like an SMS Backup & Restore file. Pick the .xml backup of your messages.";return}
+    if(r.error||(!r.data.buys&&!r.data.reported)){st.textContent=`Read ${N(r.count)} texts but found no data bundle texts from any network. Make sure the backup is from the phone your SIM is in.`;return}
+    const go=(data,isDuel)=>{D=data;mine=true;duel=isDuel;st.textContent=`Found ${N(r.count)} texts. Building your Wrapped…`;
+      setTimeout(()=>{done();closeSheets();build();openStory(1);st.textContent=''},500)};
+    if(SIMS===2){
+      if(r.lines.length>=2)return pickLines(r,go);
+      st.textContent=`We only found one line in this backup (${r.lines[0]?r.lines[0].line:'your SIM'}). Showing that one.`;return setTimeout(()=>go(r.data,false),1600)}
+    go(r.data,false)},30);
+  rd.readAsText(f)}
+function pickLines(r,go){const ls=[...r.lines].sort((a,b)=>b.spend-a.spend);
+  $('lineList').innerHTML=ls.map(l=>`<div class="lrow">${esc(l.line)}<span>₦${N(l.spend)} · ${l.buys} bundles</span></div>`).join('');
+  $('lineBoth').onclick=()=>go(r.make(ls.map(l=>l.line)),true);
+  $('lineOnly').innerHTML=ls.map((l,i)=>`<button class="btn ghost" data-only="${i}" style="align-self:stretch;text-align:center">Only ${esc(l.line)}</button>`).join('');
+  $('lineOnly').querySelectorAll('[data-only]').forEach(b=>b.onclick=()=>go(r.make([ls[+b.dataset.only].line]),false));
+  openSheet('lineSheet')}
+$('xmlFile').addEventListener('change',e=>readBackup(e.target.files[0],$('mineStatus'),()=>{closeSheets();e.target.value=''}));
+$('lFile').addEventListener('change',e=>readBackup(e.target.files[0],$('lStatus'),()=>{e.target.value=''}));
+
+/* ---------- landing ---------- */
+function openStory(i){$('landing').hidden=true;els.forEach(x=>x.classList.remove('on','prev'));cur=-1;show(i);t0=performance.now()}
+function goHome(){timers.forEach(clearTimeout);$('landing').hidden=false;$('landing').scrollTop=0}
+document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>openStory(0)));
+document.querySelectorAll('#landing .yr').forEach(e=>e.textContent=D.year);
+bgURL('neon').then(u=>$('lhero').style.backgroundImage=`url(${u})`);bgURL('sunset').then(u=>$('lfinal').style.backgroundImage=`url(${u})`);
+(async()=>{const fan=[...document.querySelectorAll('.fan img')],ids=['spend','cover','type','top','used','year','fumes','glow','summary'],strip=$('lstrip');
+  for(const id of ids){const c=await cardBlob(id);const im=new Image();im.src=c.url;im.alt=`Sample ${id} card`;im.loading='lazy';strip.appendChild(im);
+    const k=['spend','cover','type'].indexOf(id);if(k>=0)fan[k].src=c.url}})();
+
+build();show(0);requestAnimationFrame(frame);
+// paint the rest of the backgrounds in the background
+(function idle(i){if(i>=els.length)return;ensureBg(i);setTimeout(()=>idle(i+1),120)})(0);
+</script>
+
+</body>
+</html>
