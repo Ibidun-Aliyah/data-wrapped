@@ -244,6 +244,16 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 .tog em{font-style:normal;opacity:.65;font-weight:500}
 
 
+/* data twin */
+.twinpct{font-weight:800;font-size:clamp(110px,34vw,160px);line-height:.8;letter-spacing:-.05em;font-variation-settings:"wdth" 75}
+.twinlist{list-style:none;display:grid;gap:8px}
+.twinlist li{display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:1.3;font-weight:600;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.4)}
+.twinlist li span{flex:none}
+.twinbanner{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:#FFCAD4;color:#0d0a12;font-weight:700;font-size:16px;line-height:1.35;margin-bottom:18px;max-width:560px}
+.twinbanner b{font-weight:800}
+.panel input[type=text]{font:600 17px var(--display);padding:14px 16px;border-radius:14px;border:2px solid rgba(246,240,228,.2);background:rgba(246,240,228,.06);color:var(--paper);width:100%}
+.panel input[type=text]:focus{outline:none;border-color:#FFCAD4}
+.twinlink{font:700 12px var(--mono);word-break:break-all;opacity:.7}
 /* face-off */
 .split{display:flex;gap:6px;height:34px}
 .split i{border-radius:99px;background:var(--soft);display:flex;align-items:center;padding:0 12px;font:700 12px var(--mono);font-style:normal;min-width:52px}
@@ -349,6 +359,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
     <div class="lw">
       <nav class="lnav"><div class="lbrand" aria-label="Data Wrapped"><s style="height:5px"></s><s style="height:9px"></s><s style="height:13px"></s><s style="height:17px"></s><span>DATA WRAPPED <b class="yr">2026</b></span></div><button class="lbtn ghost invbtn" data-invite>💌 Invite friends</button></nav>
       <div>
+        <div class="twinbanner" id="twinBanner" hidden>👀 <span id="twinBannerText"></span></div>
         <div class="kick" style="color:#EC4899">Welcome 👋🏾</div>
         <h1>Your year in data, <em>wrapped.</em></h1>
         <p class="lead">Spotify does it for your music. This does it for all the money you pour into data bundles. See what you spent, what you used, your top plans and your data personality, then share it as story-ready pictures.</p>
@@ -449,6 +460,18 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 
 </head>
 <body>
+<div class="sheet fixedsheet" id="twinSheet" role="dialog" aria-modal="true" aria-labelledby="twinTitle">
+  <div class="panel">
+    <div class="top"><b id="twinTitle">Find your data twin 👯</b><button class="x" data-close aria-label="Close">×</button></div>
+    <p class="small" style="opacity:1">Send this link to a friend. When they make their Wrapped, they'll see how alike your data habits are, and get a link to send back.</p>
+    <label class="small" for="twinName" style="opacity:1;font-weight:700">Your nickname (optional)</label>
+    <input type="text" id="twinName" maxlength="12" placeholder="e.g. Tolu" autocomplete="nickname">
+    <p class="small">The link carries a rough summary of your habits (like "spends ₦10–20k a month, buys at 9am"). Never your texts or exact numbers.</p>
+    <button class="btn" id="twinCopy" style="align-self:stretch;text-align:center;background:#FFCAD4;color:#0d0a12">Copy my twin link</button>
+    <div class="twinlink" id="twinLink"></div>
+    <div class="status" id="twinStatus" aria-live="polite" style="color:#FFCAD4"></div>
+  </div>
+</div>
 <div class="sheet fixedsheet" id="lineSheet" role="dialog" aria-modal="true" aria-labelledby="lineTitle">
   <div class="panel">
     <div class="top"><b id="lineTitle">We found your lines 📱📱</b><button class="x" data-close aria-label="Close">×</button></div>
@@ -773,6 +796,9 @@ const THEMES={
  sunset:{style:'grain',c:['#14002E','#5A189A','#FF6D00','#FFD60A'],base:[[0,'#14002E'],[.5,'#5A189A'],[.88,'#FF6D00'],[1,'#FFD60A']],
   blobs:[['#5A189A',1,.15,.55,.6],['#FF6D00',0,.95,.5,.5]],noise:.22,foot:INK,
   fg:'#FFFFFF',on:'#14002E',acc:'#FFD60A',accOn:'#14002E',acc2:'#FF6D00',top:'#FFFFFF',topOn:'#14002E',ghost:'rgba(20,0,46,.45)',soft:'rgba(255,255,255,.15)',glass:'rgba(20,0,46,.62)'},
+ peach:{style:'grain',c:['#9D8189','#F4ACB7','#FFCAD4','#FFE5D9'],base:[[0,'#9D8189'],[.28,'#F4ACB7'],[.65,'#FFCAD4'],[1,'#FFE5D9']],
+  blobs:[['#F4ACB7',1,.25,.5,.55],['#FFE5D9',0,.92,.6,.8]],noise:.18,
+  fg:INK,on:'#FFE5D9',acc:INK,accOn:'#FFCAD4',acc2:'#9D8189',top:INK,topOn:'#FFE5D9',ghost:'rgba(255,255,255,.35)',soft:'rgba(13,10,18,.14)'},
  amber:{style:'marble',c:['#691502','#FEA403','#FECA2B','#F8FAEE'],base:[[0,'#3d0c01'],[.6,'#691502'],[1,'#4a0e01']],
   veins:[['#3d0c01',6,.6,14],['#FEA403',6,.26,2.2],['#FECA2B',4,.18,1.1]],
   fg:'#F8FAEE',on:'#691502',acc:'#FECA2B',accOn:'#3d0c01',acc2:'#FEA403',top:'#F8FAEE',topOn:'#691502',ghost:'rgba(61,12,1,.4)',soft:'rgba(248,250,238,.16)'},
@@ -865,6 +891,38 @@ function tileColors(){
   return c.slice(0,400);
 }
 const level=v=>v<500?0:v<1500?1:v<2500?2:v<4000?3:4;
+
+/* ---------- data twin ---------- */
+const PUBLIC=true;
+const B36='0123456789abcdefghijklmnopqrstuvwxyz',NETI=['MTN','Airtel','Glo','9mobile'];
+const bucket=(v,cuts)=>{let i=0;while(i<cuts.length&&v>=cuts[i])i++;return i};
+function profile(){const k=D.kinds,order=['two','daily','weekly','monthly','other'];
+  const monthsOn=Math.max(1,D.months.filter(v=>v>0).length),gbDay=D.reported>=7?D.avgDayMB/1024:D.boughtGB/Math.max(1,D.days);
+  const nets=D.nets||[];
+  return [bucket(D.spend/monthsOn,[2000,5000,10000,20000,40000]),bucket(gbDay,[.5,1,2,3,5]),
+    order.indexOf(order.reduce((a,b)=>k[b]>k[a]?b:a,'two')),D.peak,bucket(D.night/Math.max(1,D.buys)*100,[3,8,15]),
+    bucket(D.low/Math.max(1,D.days),[.2,.6,1.2]),bucket(D.borrowN/monthsOn,[.01,1,3]),nets.length>1?4:Math.max(0,NETI.indexOf(nets[0]))]}
+function encodeTwin(p,name){const body='1'+p.map(v=>B36[v]).join(''),sum=B36[[...body].reduce((a,c)=>a+B36.indexOf(c),0)%36];
+  const nm=(name||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12);return (nm?nm+'-':'')+body+sum}
+function decodeTwin(code){const m=String(code||'').match(/^(?:([A-Za-z0-9]{1,12})-)?(1[0-9a-z]{8})([0-9a-z])$/);if(!m)return null;
+  if(B36[[...m[2]].reduce((a,c)=>a+B36.indexOf(c),0)%36]!==m[3])return null;
+  const p=[...m[2].slice(1)].map(c=>B36.indexOf(c)),lim=[5,5,4,23,3,3,3,4];if(p.some((v,i)=>v>lim[i]))return null;return {name:m[1]||'',p}}
+const SPEND_L=['under ₦2k','₦2–5k','₦5–10k','₦10–20k','₦20–40k','over ₦40k'],PLAN_L=['2-Day Loyalists','Daily Hustlers','weekly-plan people','monthly planners','mixtape buyers'];
+function twinCompare(me,fr){const nm=fr.name||'your friend',Nm=fr.name||'Your friend',[a,b]=[me,fr.p];
+  const w=[3,2,3,2,1,1.5,1.5,1],sim=[1-Math.abs(a[0]-b[0])/5,1-Math.abs(a[1]-b[1])/5,a[2]===b[2]?1:0,1-Math.min(Math.abs(a[3]-b[3]),24-Math.abs(a[3]-b[3]))/12,
+    1-Math.abs(a[4]-b[4])/3,1-Math.abs(a[5]-b[5])/3,1-Math.abs(a[6]-b[6])/3,a[7]===b[7]?1:(a[7]===4||b[7]===4)?.5:0];
+  const pct=Math.max(1,Math.min(100,Math.round(sim.reduce((s,v,i)=>s+v*w[i],0)/w.reduce((x,y)=>x+y)*100)));
+  const L=[];
+  L.push(a[2]===b[2]?['✅',`You're both ${PLAN_L[a[2]]}`]:['❌',`You're one of the ${PLAN_L[a[2]]}. ${Nm} is one of the ${PLAN_L[b[2]]}`]);
+  const hd=Math.min(Math.abs(a[3]-b[3]),24-Math.abs(a[3]-b[3]));
+  L.push(hd<=1?['✅',`You both buy data around ${hr(a[3])}`]:['❌',`You buy at ${hr(a[3])}, ${nm} at ${hr(b[3])}`]);
+  L.push(a[0]===b[0]?['✅',`Same budget: ${SPEND_L[a[0]]} a month`]:a[0]>b[0]?['❌',`You spend ${a[0]-b[0]>=2?'way ':''}more than ${nm} 😭`]:['❌',`${Nm} spends ${b[0]-a[0]>=2?'way ':''}more than you 😭`]);
+  if(a[6]===0&&b[6]===0)L.push(['✅','Neither of you borrows data']);
+  else L.push(a[5]===b[5]?['✅','You run out of data just as often']:a[5]>b[5]?['❌',`You get way more "data low" texts than ${nm}`]:['❌',`${Nm} lives closer to 0MB than you`]);
+  const head=pct>=85?'basically the same person':pct>=70?'data twins':pct>=50?'data cousins':'data opposites';
+  return {pct,lines:L,head,nm,Nm}}
+let FRIEND=null;try{FRIEND=decodeTwin(new URLSearchParams(location.search).get('twin'))}catch{}
+const canTwin=()=>mine||!PUBLIC;
 
 /* ---------- slides ---------- */
 function slides(){
@@ -1026,6 +1084,13 @@ function slides(){
       <div class="bit pop" style="--d:.6;background:${bt[2]}"><b>${D.airtimeN}</b><small>airtime top-ups worth ₦${N(D.airtime)}</small></div>
     </div>`});
 
+  if(mine&&FRIEND){const t=twinCompare(profile(),FRIEND);track('twin-matched',true);
+    S.push({theme:'peach',card:'twin',label:'Data twin',dur:10000,html:`
+    <div class="eyebrow in">Your data twin check 👯</div>
+    <div class="twinpct pop" style="--d:.1">${t.pct}%</div>
+    <div class="h in" style="--d:.25;font-size:34px">You and ${esc(t.nm)} are ${t.head}.</div>
+    <ul class="twinlist">${t.lines.map((l,i)=>`<li class="in" style="--d:${.45+i*.15}"><span>${l[0]}</span>${esc(l[1])}</li>`).join('')}</ul>
+    <button class="btn in" data-twin style="--d:1.2">Send ${esc(t.nm)} your twin link</button>`})}
   S.push({theme:'sunset',card:'summary',label:'Summary',dur:0,html:`
     <div class="sum in">
       <div>
@@ -1044,6 +1109,7 @@ function slides(){
     </div>
     <div class="row in" style="--d:.3">
       <button class="btn" data-share style="background:var(--acc);color:var(--accOn)">Share my Wrapped</button>
+      ${canTwin()?'<button class="btn ghost" data-twin>👯 Find my data twin</button>':''}
       <button class="btn ghost" data-invite>💌 Invite friends</button>
       <button class="btn ghost" data-home>${mine?'Load another':'Make yours'}</button>
       <button class="btn ghost" data-go="0" style="padding-inline:18px" aria-label="Replay">↺</button>
@@ -1135,6 +1201,7 @@ stage.addEventListener('pointerup',e=>{
  const go=e.target.closest('[data-go]');if(go)return show(+go.dataset.go,px,py);
  if(e.target.closest('[data-mine]'))return openSheet('mineSheet');
  if(e.target.closest('[data-home]'))return goHome();
+ if(e.target.closest('[data-twin]'))return openTwin();
  if(e.target.closest('[data-invite]')){track('invite-opened');return openShare('invite')}
  if(e.target.closest('[data-share]'))return openShare('summary');
  if(e.target.closest('button,label,.card')||held>280)return;
@@ -1169,6 +1236,12 @@ function guessCard(x,k,q,opts){const t=frameCard(x,k);eyebrow(x,'Guess',380,t.fg
  opts.forEach(o=>{x.fillStyle=t.ghost;rr(x,80,yy,920,150,36);x.fill();x.strokeStyle=t.fg;x.lineWidth=5;x.stroke();x.fillStyle=t.fg;fit(x,800,o.label,72,840);x.fillText(o.label,120,yy+100);yy+=180});
  font(x,700,48,DISP);x.fillText('Answer coming soon 👀',80,yy+60);footer(x,t)}
 const DRAW={
+ twin(x){const t=frameCard(x,'peach');if(!FRIEND){footer(x,t);return}const c=twinCompare(profile(),FRIEND);
+  eyebrow(x,'Data twin check',380,INK);x.fillStyle=INK;font(x,800,400,DISP);x.fillText(c.pct+'%',60,760);
+  font(x,800,84,DISP);let yy=wrap(x,`${c.Nm} and I are ${c.head}.`,76,900,930,90)+20;
+  c.lines.forEach(([ic,tx])=>{font(x,600,40,DISP);const lines=[];let line='';tx.split(' ').forEach(w=>{const tt=line?line+' '+w:w;if(x.measureText(tt).width>780&&line){lines.push(line);line=w}else line=tt});lines.push(line);
+   const h=40+lines.length*52;x.fillStyle='rgba(255,255,255,.45)';rr(x,80,yy,920,h,28);x.fill();x.fillStyle=INK;font(x,600,40,DISP);x.fillText(ic,110,yy+66);lines.forEach((l,i)=>x.fillText(l,180,yy+66+i*52));yy+=h+16});
+  footer(x,t)},
  duel(x){const t=frameCard(x,'amber');if(D.lines.length<2){footer(x,t);return}const [A,B]=duelPair(),pct=duelPct(A,B),rows=duelRows(A,B);
   eyebrow(x,'Face-off',380,t.acc);x.fillStyle=t.fg;font(x,800,100,DISP);let yy=wrap(x,`My ${A.line} line took ${pct}% of my data money.`,76,500,930,100)+10;
   const wA=Math.max(120,920*pct/100-5);x.fillStyle=t.acc;rr(x,80,yy,wA,64,32);x.fill();x.fillStyle=t.soft;rr(x,80+wA+10,yy,Math.max(120,920-wA-10),64,32);x.fill();
@@ -1343,6 +1416,15 @@ $('saveAll').addEventListener('click',async e=>{track('save-all');const b=e.curr
 $('copyLink').addEventListener('click',()=>{track('invite-copied');const st=$('shareStatus'),link=INVITE+'?utm_source=invite',txt=`Make your own Data Wrapped 👉 ${link}`;
   const fallback=()=>{st.textContent=link;const r=document.createRange();r.selectNodeContents(st);const s=getSelection();s.removeAllRanges();s.addRange(r)};
   try{navigator.clipboard.writeText(txt).then(()=>st.textContent='Invite link copied. Paste it with your picture.',fallback)}catch{fallback()}});
+
+/* ---------- twin link ---------- */
+function twinURL(){return INVITE+'?twin='+encodeTwin(profile(),$('twinName').value)+'&utm_source=twin'}
+function openTwin(){if(!canTwin())return;try{$('twinName').value=localStorage.getItem('dw-nick')||''}catch{}$('twinLink').textContent=twinURL();$('twinStatus').textContent='';openSheet('twinSheet');track('twin-opened')}
+$('twinName').addEventListener('input',()=>{$('twinLink').textContent=twinURL();try{localStorage.setItem('dw-nick',$('twinName').value)}catch{}});
+$('twinCopy').addEventListener('click',()=>{const u=twinURL(),st=$('twinStatus'),txt=`Are we data twins? 👯 Make your Data Wrapped and see 👉 ${u}`;track('twin-link-copied');
+  const fb=()=>{st.textContent='Copy the link above.';const r=document.createRange();r.selectNodeContents($('twinLink'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)};
+  try{navigator.clipboard.writeText(txt).then(()=>st.textContent='Copied! Send it to a friend.',fb)}catch{fb()}});
+if(FRIEND){$('twinBanner').hidden=false;$('twinBannerText').innerHTML=`<b>${esc(FRIEND.name||'A friend')}</b> wants to know if you're data twins. Make your Wrapped below to find out.`;track('twin-link-opened',true)}
 
 /* ---------- make yours ---------- */
 let SIMS=1;
