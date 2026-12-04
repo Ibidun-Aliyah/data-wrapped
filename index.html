@@ -13,6 +13,7 @@
 <link rel="canonical" href="https://datawrapped.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A0A12">
+<script data-goatcounter="https://datawrapped.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -433,6 +434,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
       <details><summary>Does it cost anything?</summary><p>No. It's free. Loading the page uses a little data, and reading your backup uses none.</p></details>
       <details><summary>What exactly does it read?</summary><p>Only texts about data bundles, data balance, daily usage and data loans. Chats, bank alerts and codes are skipped.</p></details>
       <details><summary>Why can't it just connect to my network?</summary><p>Networks don't offer a way for outside apps to see your purchase history. Your texts are the record you already have.</p></details>
+      <details><summary>Do you track me?</summary><p>No. The site counts visits and button taps, like "a Wrapped was made", anonymously and without cookies, so we know how many people use it. Your texts, numbers and results are never sent anywhere.</p></details>
       <details><summary>Will it work on an iPhone?</summary><p>Not yet. iPhones don't let apps export your texts. Quick mode, coming soon, will work on iPhone.</p></details>
       <details><summary>My numbers look a bit low. Why?</summary><p>If you deleted texts or switched phones this year, the backup won't have them. Usage also only counts days your network sent a usage text.</p></details>
     </div>
@@ -709,6 +711,9 @@ const day=i=>{const d=new Date(Date.UTC(D.year,0,1+i));return{d:d.getUTCDate(),m
 const short=n=>n.replace(/ Plan$/,'');
 const seeded=s=>()=>(s=(s*9301+49297)%233280)/233280;
 const INK='#0d0a12';
+// anonymous action counts (GoatCounter on the public site; does nothing elsewhere). Never sends texts or results.
+const seen=new Set();
+function track(name,once){if(once&&seen.has(name))return;seen.add(name);try{window.goatcounter?.count?.({path:'event/'+name,title:name,event:true})}catch{}}
 
 /* ---------- palettes (from the owner's saved set) ----------
    base: vertical gradient stops, placed so text areas only sit on colours that pass contrast.
@@ -1130,7 +1135,7 @@ stage.addEventListener('pointerup',e=>{
  const go=e.target.closest('[data-go]');if(go)return show(+go.dataset.go,px,py);
  if(e.target.closest('[data-mine]'))return openSheet('mineSheet');
  if(e.target.closest('[data-home]'))return goHome();
- if(e.target.closest('[data-invite]'))return openShare('invite');
+ if(e.target.closest('[data-invite]')){track('invite-opened');return openShare('invite')}
  if(e.target.closest('[data-share]'))return openShare('summary');
  if(e.target.closest('button,label,.card')||held>280)return;
  show(px<30?cur-1:cur+1,px,py);
@@ -1328,26 +1333,27 @@ async function pickCard(id){current=id;$('shareStatus').textContent='';
   document.querySelectorAll('[data-card]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.card===id));
   document.querySelector(`[data-card="${id}"]`)?.scrollIntoView({inline:'center',block:'nearest'});
   $('saveImg').disabled=true;const c=await cardBlob(id);if(current!==id)return;$('shareImg').src=c.url;$('saveImg').disabled=false}
-function openShare(id){openSheet('shareSheet');pickCard(DRAW[id]?id:'summary')}
-$('saveImg').addEventListener('click',()=>{const c=cardCache[current];if(c)saveFile(`data-wrapped-${D.year}-${current}.png`,c.blob,$('shareStatus'))});
+function openShare(id){track('share-opened');openSheet('shareSheet');pickCard(DRAW[id]?id:'summary')}
+$('saveImg').addEventListener('click',()=>{const c=cardCache[current];track('card-saved/'+current);if(c)saveFile(`data-wrapped-${D.year}-${current}.png`,c.blob,$('shareStatus'))});
 const allIds=()=>S.map(s=>s.card).concat(LINK?['invite']:[]);
-$('saveAll').addEventListener('click',async e=>{const b=e.currentTarget,st=$('shareStatus'),ids=allIds(),files=[];b.disabled=true;
+$('saveAll').addEventListener('click',async e=>{track('save-all');const b=e.currentTarget,st=$('shareStatus'),ids=allIds(),files=[];b.disabled=true;
   try{for(let i=0;i<ids.length;i++){st.textContent=`Making picture ${i+1} of ${ids.length}…`;const c=await cardBlob(ids[i]);files.push({name:`${String(i+1).padStart(2,'0')}-${ids[i]}.png`,blob:c.blob})}
     st.textContent='Packing them into one file…';await saveFile(`data-wrapped-${D.year}-all.zip`,await zipFiles(files),st)}
   catch{st.textContent="Couldn't make the pictures. Try again."}finally{b.disabled=false}});
-$('copyLink').addEventListener('click',()=>{const st=$('shareStatus'),txt=`Make your own Data Wrapped 👉 ${INVITE}`;
+$('copyLink').addEventListener('click',()=>{track('invite-copied');const st=$('shareStatus'),txt=`Make your own Data Wrapped 👉 ${INVITE}`;
   const fallback=()=>{st.textContent=INVITE;const r=document.createRange();r.selectNodeContents(st);const s=getSelection();s.removeAllRanges();s.addRange(r)};
   try{navigator.clipboard.writeText(txt).then(()=>st.textContent='Invite link copied. Paste it with your picture.',fallback)}catch{fallback()}});
 
 /* ---------- make yours ---------- */
 let SIMS=1;
 document.querySelectorAll('[data-sims]').forEach(b=>b.addEventListener('click',()=>{SIMS=+b.dataset.sims;document.querySelectorAll('[data-sims]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
-function readBackup(f,st,done){if(!f)return;st.textContent='Reading your texts…';
+function readBackup(f,st,done){if(!f)return;track('file-picked');st.textContent='Reading your texts…';
   const rd=new FileReader();rd.onerror=()=>st.textContent="Couldn't open that file. Try picking it again.";
   rd.onload=()=>setTimeout(()=>{let r;try{r=WrapCore.fromXml(String(rd.result))}catch{r={error:'bad'}}
+    if(r.error)track('file-error-'+(r.error==='bad'?'empty':r.error));
     if(r.error==='empty'||r.error==='bad'){st.textContent="That doesn't look like an SMS Backup & Restore file. Pick the .xml backup of your messages.";return}
     if(r.error||(!r.data.buys&&!r.data.reported)){st.textContent=`Read ${N(r.count)} texts but found no data bundle texts from any network. Make sure the backup is from the phone your SIM is in.`;return}
-    const go=(data,isDuel)=>{D=data;mine=true;duel=isDuel;st.textContent=`Found ${N(r.count)} texts. Building your Wrapped…`;
+    const go=(data,isDuel)=>{track('wrapped-made');if(isDuel)track('two-sim-faceoff');D=data;mine=true;duel=isDuel;st.textContent=`Found ${N(r.count)} texts. Building your Wrapped…`;
       setTimeout(()=>{done();closeSheets();build();openStory(1);st.textContent=''},500)};
     if(SIMS===2){
       if(r.lines.length>=2)return pickLines(r,go);
@@ -1366,8 +1372,8 @@ $('lFile').addEventListener('change',e=>readBackup(e.target.files[0],$('lStatus'
 /* ---------- landing ---------- */
 function openStory(i){$('landing').hidden=true;els.forEach(x=>x.classList.remove('on','prev'));cur=-1;show(i);t0=performance.now()}
 function goHome(){timers.forEach(clearTimeout);$('landing').hidden=false;$('landing').scrollTop=0}
-document.querySelectorAll('#landing [data-invite]').forEach(b=>b.addEventListener('click',()=>openShare('invite')));
-document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>openStory(0)));
+document.querySelectorAll('#landing [data-invite]').forEach(b=>b.addEventListener('click',()=>{track('invite-opened');openShare('invite')}));
+document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{track('sample-watched');openStory(0)}));
 document.querySelectorAll('#landing .yr').forEach(e=>e.textContent=D.year);
 bgURL('neon').then(u=>$('lhero').style.backgroundImage=`url(${u})`);bgURL('sunset').then(u=>$('lfinal').style.backgroundImage=`url(${u})`);
 (async()=>{const fan=[...document.querySelectorAll('.fan img')],ids=['spend','cover','type','top','used','year','fumes','glow','summary'],strip=$('lstrip');
