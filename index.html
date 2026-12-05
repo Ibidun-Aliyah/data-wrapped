@@ -460,6 +460,16 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 
 </head>
 <body>
+<div class="sheet fixedsheet" id="fixSheet" role="dialog" aria-modal="true" aria-labelledby="fixTitle">
+  <div class="panel">
+    <div class="top"><b id="fixTitle">Numbers look wrong? 🛠</b><button class="x" data-close aria-label="Close">×</button></div>
+    <p class="small" style="opacity:1">Every network words its texts differently. This report lists the network texts Data Wrapped didn't understand, so it can learn them. Phone numbers are hidden. Have a look, then copy it and send it to whoever shared Data Wrapped with you.</p>
+    <textarea id="fixReport" rows="9" spellcheck="false" style="width:100%;font:12px/1.45 var(--mono);padding:12px;border-radius:14px;border:2px solid rgba(246,240,228,.2);background:rgba(246,240,228,.06);color:var(--paper);resize:vertical"></textarea>
+    <p class="small">Only texts from your network about data, bundles and loans are included. Delete anything you'd rather not share before copying.</p>
+    <button class="btn" id="fixCopy" style="align-self:stretch;text-align:center">Copy report</button>
+    <div class="status" id="fixStatus" aria-live="polite"></div>
+  </div>
+</div>
 <div class="sheet fixedsheet" id="twinSheet" role="dialog" aria-modal="true" aria-labelledby="twinTitle">
   <div class="panel">
     <div class="top"><b id="twinTitle">Find your data twin 👯</b><button class="x" data-close aria-label="Close">×</button></div>
@@ -561,7 +571,7 @@ const WrapCore = (() => {
   // generic patterns for networks without exact rules
   const G = {
     ok: /success|activated|subscribed|renewed|purchased|you have bought|you bought|credited with/i,
-    no: /fail|insufficient|unable|unsuccessful|declined|not successful|reminder|will expire|has expired|will renew|will not renew|gift|you have received|shared|sharing|transfer/i,
+    no: /fail|insufficient|unable|unsuccessful|declined|not successful|reminder|has expired|will renew|will not renew|gift|you have received|shared|sharing|transfer/i,
     size: /(\d+(?:\.\d+)?)\s?(TB|GB|MB)\b/i,
     price: /(?:₦|NGN|\bN)\s?([\d,]+(?:\.\d+)?)/,
     loan: /borrow|loan|advance|deducted from your next recharge|repay/i,
@@ -578,7 +588,10 @@ const WrapCore = (() => {
 
   function analyse(msgs) {
     const buys = [], topit = [], usage = {}, ev = { low: [], out: [], pts: [], beep: [], share: [], air: [] };
-    const subNet = {};
+    const subNet = {}, diag = { miss: {}, hit: {} };
+    const tmpl = b => b.replace(/\d{7,}/g, '••••').replace(/\d+(?:[.,]\d+)*/g, '#').slice(0, 200);
+    const note = (bag, net, b, extra) => { const k = net + '|' + tmpl(b); const o = bag[k] || (bag[k] = { net, n: 0, ex: b.replace(/\d{7,}/g, '••••').slice(0, 300), extra }); o.n++ };
+    const DATAISH = /\b(GB|MB|data|bundle|plan|borrow|loan|credit|subscri|purchas|activat)/i;
     for (const x of msgs) { x.net = netOf(x.a, x.b); if (x.net && x.net !== '?') { const k = x.sub; (subNet[k] = subNet[k] || {})[x.net] = (subNet[k][x.net] || 0) + 1 } }
     const top = o => o ? Object.entries(o).sort((p, q) => q[1] - p[1])[0][0] : null;
     const overall = top(Object.values(subNet).reduce((acc, o) => { for (const k in o) acc[k] = (acc[k] || 0) + o[k]; return acc }, {})) || 'MTN';
@@ -608,6 +621,7 @@ const WrapCore = (() => {
           const mb = toMB(sz[1], sz[2]);
           if (G.loan.test(b)) buys.push({ t, L, name: 'Data loan', price: num(pr[1]), mb, src: 'borrow' });
           else buys.push({ t, L, name: genericName(b, mb), price: num(pr[1]), mb, src: 'buy' });
+          note(diag.hit, net, b, genericName(b, mb) + ' @ ₦' + num(pr[1]));
           continue;
         }
       }
@@ -618,6 +632,7 @@ const WrapCore = (() => {
       else if (m = b.match(/You just earned (\d+) points/)) ev.pts.push({ t, L, v: +m[1] });
       else if (/Beep/i.test(a) && /successfully dropped/.test(b)) ev.beep.push({ t, L });
       else if (/received [\d.]+\s?(GB|MB) (?:of )?data from/i.test(b)) ev.share.push({ t, L });
+      else if (net !== 'MTN' && DATAISH.test(b)) note(diag.miss, net, b);
     }
     for (const x of topit)
       if (!buys.some(y => y.src === 'buy' && Math.abs(y.t.ms - x.t.ms) < 9e5 && y.price === x.price))
@@ -641,7 +656,8 @@ const WrapCore = (() => {
     buys.forEach(relabel); Object.values(ev).forEach(a => a.forEach(relabel));
     const usageL = {};
     Object.entries(usage).forEach(([k, o]) => { usageL[k] = {}; Object.entries(o).forEach(([L, v]) => { const ln = lineOf[L] || L.split('#')[0]; usageL[k][ln] = (usageL[k][ln] || 0) + v }) });
-    return { buys, usage: usageL, ev, lines: [...new Set(lines)] };
+    const topN = (o, n) => Object.values(o).sort((p, q) => q.n - p.n).slice(0, n);
+    return { buys, usage: usageL, ev, lines: [...new Set(lines)], diag: { miss: topN(diag.miss, 25), hit: topN(diag.hit, 10) } };
   }
 
   function year(A, Y, keep) {
@@ -708,9 +724,9 @@ const WrapCore = (() => {
     const years = {}; A.buys.forEach(x => years[x.t.y] = (years[x.t.y] || 0) + 1);
     Object.keys(A.usage).forEach(k => { const y = +k.slice(0, 4); years[y] = (years[y] || 0) + 1 });
     const ys = Object.keys(years).map(Number).sort((p, q) => q - p);
-    if (!ys.length) return { error: msgs.length ? 'nodata' : 'empty', count: msgs.length };
+    if (!ys.length) return { error: msgs.length ? 'nodata' : 'empty', count: msgs.length, diag: A.diag };
     const Y = ys[0], all = year(A, Y);
-    return { count: msgs.length, data: all, lines: all.lines, make: keep => year(A, Y, keep) };
+    return { count: msgs.length, data: all, lines: all.lines, diag: A.diag, make: keep => year(A, Y, keep) };
   }
   return { fromXml };
 })();
@@ -921,6 +937,7 @@ function twinCompare(me,fr){const nm=fr.name||'your friend',Nm=fr.name||'Your fr
   else L.push(a[5]===b[5]?['✅','You run out of data just as often']:a[5]>b[5]?['❌',`You get way more "data low" texts than ${nm}`]:['❌',`${Nm} lives closer to 0MB than you`]);
   const head=pct>=85?'basically the same person':pct>=70?'data twins':pct>=50?'data cousins':'data opposites';
   return {pct,lines:L,head,nm,Nm}}
+let DIAG=null;
 let FRIEND=null;try{FRIEND=decodeTwin(new URLSearchParams(location.search).get('twin'))}catch{}
 const canTwin=()=>mine||!PUBLIC;
 
@@ -1110,6 +1127,7 @@ function slides(){
     <div class="row in" style="--d:.3">
       <button class="btn" data-share style="background:var(--acc);color:var(--accOn)">Share my Wrapped</button>
       ${canTwin()?'<button class="btn ghost" data-twin>👯 Find my data twin</button>':''}
+      ${mine&&DIAG?'<button class="btn ghost" data-fix style="font-size:14px;padding:10px 16px">🛠 Numbers look wrong?</button>':''}
       <button class="btn ghost" data-invite>💌 Invite friends</button>
       <button class="btn ghost" data-home>${mine?'Load another':'Make yours'}</button>
       <button class="btn ghost" data-go="0" style="padding-inline:18px" aria-label="Replay">↺</button>
@@ -1202,6 +1220,7 @@ stage.addEventListener('pointerup',e=>{
  if(e.target.closest('[data-mine]'))return openSheet('mineSheet');
  if(e.target.closest('[data-home]'))return goHome();
  if(e.target.closest('[data-twin]'))return openTwin();
+ if(e.target.closest('[data-fix]'))return openFix();
  if(e.target.closest('[data-invite]')){track('invite-opened');return openShare('invite')}
  if(e.target.closest('[data-share]'))return openShare('summary');
  if(e.target.closest('button,label,.card')||held>280)return;
@@ -1417,6 +1436,19 @@ $('copyLink').addEventListener('click',()=>{track('invite-copied');const st=$('s
   const fallback=()=>{st.textContent=link;const r=document.createRange();r.selectNodeContents(st);const s=getSelection();s.removeAllRanges();s.addRange(r)};
   try{navigator.clipboard.writeText(txt).then(()=>st.textContent='Invite link copied. Paste it with your picture.',fallback)}catch{fallback()}});
 
+/* ---------- 'numbers look wrong?' report ---------- */
+function fixReport(){const L=[`DATA WRAPPED REPORT (${D.year})`,`Networks: ${(D.nets||[]).join(', ')||'none found'}`,
+  `Found: ${D.buys} bundles · ₦${N(D.spend)} · ${D.borrowN} data loans · ${D.low} low-data texts · ${D.reported} usage days`,''];
+  const d=DIAG||{miss:[],hit:[]};
+  L.push('TEXTS NOT UNDERSTOOD (times seen × example):');if(!d.miss.length)L.push('(none)');
+  d.miss.forEach(m=>L.push(`${m.n}× [${m.net}] ${m.ex}`));L.push('','BUNDLES COUNTED (times × how it was read ← example):');
+  if(!d.hit.length)L.push('(none from non-MTN networks)');d.hit.forEach(h=>L.push(`${h.n}× [${h.net}] ${h.extra} ← ${h.ex}`));
+  return L.join('\n')}
+function openFix(){$('fixReport').value=fixReport();$('fixStatus').textContent='';openSheet('fixSheet');track('fix-opened')}
+$('fixCopy').addEventListener('click',()=>{const st=$('fixStatus'),t=$('fixReport');track('fix-copied');
+  const fb=()=>{t.focus();t.select();st.textContent='Selected. Tap Copy on your keyboard menu.'};
+  try{navigator.clipboard.writeText(t.value).then(()=>st.textContent='Copied! Paste it in a chat to send it.',fb)}catch{fb()}});
+
 /* ---------- twin link ---------- */
 function twinURL(){return INVITE+'?twin='+encodeTwin(profile(),$('twinName').value)+'&utm_source=twin'}
 function openTwin(){if(!canTwin())return;try{$('twinName').value=localStorage.getItem('dw-nick')||''}catch{}$('twinLink').textContent=twinURL();$('twinStatus').textContent='';openSheet('twinSheet');track('twin-opened')}
@@ -1435,6 +1467,7 @@ function readBackup(f,st,done){if(!f)return;track('file-picked');st.textContent=
     if(r.error)track('file-error-'+(r.error==='bad'?'empty':r.error));
     if(r.error==='empty'||r.error==='bad'){st.textContent="That doesn't look like an SMS Backup & Restore file. Pick the .xml backup of your messages.";return}
     if(r.error||(!r.data.buys&&!r.data.reported)){st.textContent=`Read ${N(r.count)} texts but found no data bundle texts from any network. Make sure the backup is from the phone your SIM is in.`;return}
+    DIAG=r.diag||null;
     const go=(data,isDuel)=>{track('wrapped-made');if(isDuel)track('two-sim-faceoff');D=data;mine=true;duel=isDuel;st.textContent=`Found ${N(r.count)} texts. Building your Wrapped…`;
       setTimeout(()=>{done();closeSheets();build();openStory(1);st.textContent=''},500)};
     if(SIMS===2){
