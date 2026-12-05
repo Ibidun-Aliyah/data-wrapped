@@ -516,7 +516,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
   <div class="sheet" id="mineSheet" role="dialog" aria-modal="true" aria-labelledby="mineTitle">
     <div class="panel">
       <div class="top"><b id="mineTitle">Make your own Data Wrapped</b><button class="x" data-close aria-label="Close">×</button></div>
-      <p class="small" style="opacity:1">See what you really spent on data this year. It reads the texts MTN already sends you.</p>
+      <p class="small" style="opacity:1">See what you really spent on data this year. It reads the texts your network already sends you.</p>
       <ol class="steps">
         <li><span>On your Android phone, install <b>SMS Backup &amp; Restore</b> from the Play Store.</span></li>
         <li><span>Tap <b>Back up</b>, choose <b>Messages</b> only, and save the backup on your phone.</span></li>
@@ -554,7 +554,7 @@ const WrapCore = (() => {
   // which network sent this? null = not a network (banks, apps, people)
   const NETS = [['MTN', /^(mtn|my ?mtn|mtnn|ayoba)/i], ['Airtel', /airtel/i], ['Glo', /^glo|globacom|gloworld|boro ?me|borrow ?me/i], ['9mobile', /9mobile|etisalat|^t2$/i]];
   // words that give a network away when the sender is just a short code like 312 (used by several networks)
-  const SIGN = [['Glo', /\bglo\b|glo\.com|globacom|glo cafe|glo unlimited|oneoff|cgift|borrow-?me/i], ['Airtel', /airtel|smartcash|binge_|\*323#/i], ['9mobile', /9mobile|etisalat/i], ['MTN', /\bmtn\b|y'?ello|mymtn|\*131#|xtratime/i]];
+  const SIGN = [['Glo', /\bglo\b|glo\.com|globacom|glo cafe|glo unlimited|oneoff|cgift|borrow-?me/i], ['Airtel', /airtel|smartcash|binge_|\*323#/i], ['9mobile', /9mobile|etisalat/i], ['MTN', /\bmtn\b|y'?ello|mymtn|\*131#|xtratime|(?:Activation|Renewal) of .+? (?:at|@)\s?N[\d,.]+|data usage for \d\d-\d\d-\d{4} is|You have [\d.]+MB of [Dd]ata (?:left|remaining)|credited with [\d.]+(?:GB|MB).*?NGN/i]];
   function netOf(a, b) {
     for (const [n, re] of NETS) if (re.test(a)) return n;
     if (/^\d{2,5}$/.test(a)) { for (const [n, re] of SIGN) if (re.test(b)) return n; return '?' }
@@ -577,9 +577,17 @@ const WrapCore = (() => {
     size: /(\d+(?:\.\d+)?)\s?(TB|GB|MB)\b/i,
     price: /(?:₦|NGN|\bN)\s?([\d,]+(?:\.\d+)?)/,
     loan: /borrow|loan|advance|deducted from your next recharge|repay/i,
-    low: /([\d.]+)\s?MB (?:of )?(?:data )?(?:left|remaining)|([\d.]+)\s?MB of the volume allocated|data (?:balance )?is (?:running )?low|running low on data|low on data/i,
+    low: /([\d.]+)\s?MB (?:of )?(?:data )?(?:left|remaining)|([\d.]+)\s?MB of the volume allocated|finished 9\d% of the volume|data (?:balance )?is (?:running )?low|running low on data|low on data/i,
     out: /exhausted|depleted|used up your data|no (?:active )?data (?:bundle|plan)|out of data|(?:do not|don't) have (?:an? )?active data|do not have a data plan/i
   };
+  const vWord = d => d === 1 ? 'Daily' : d === 7 ? 'Weekly' : d === 30 ? 'Monthly' : d > 1 ? d + '-Day' : '';
+  const dmy = s => { const m = s.match(/(\d\d)[-/](\d\d)[-/](\d{4})\s+(\d\d):(\d\d)/); return m ? Date.UTC(+m[3], m[2] - 1, +m[1], +m[4], +m[5]) - 3600e3 : 0 };
+  const daysTo = (ms, s) => { const e = dmy(s); return e > ms ? Math.round((e - ms) / 864e5) : 0 };
+  function planName(code, price, d) {
+    const lab = code.replace(/_?N?\d+(?:\.\d+)?\s*(?:GB|MB)?\w*/gi, ' ').replace(/oneoff|aon|plan|daily|weekly|monthly|_/gi, ' ').replace(/\s+/g, ' ').trim();
+    const w = vWord(d) || (/daily/i.test(code) ? 'Daily' : /weekly/i.test(code) ? 'Weekly' : /monthly/i.test(code) ? 'Monthly' : '');
+    return [lab, '₦' + Math.round(price).toLocaleString('en-NG'), w, 'Plan'].filter(Boolean).join(' ');
+  }
   function genericName(b, mb) {
     const sz = mb >= 1024 ? +(mb / 1024).toFixed(1) + 'GB' : Math.round(mb) + 'MB';
     const v = b.match(/valid(?:ity)? (?:for |till |of )?(\d+)\s?days?|(\d+)[- ]days?\b/i), dn = v && (v[1] || v[2]);
@@ -589,7 +597,7 @@ const WrapCore = (() => {
   }
 
   function analyse(msgs) {
-    const buys = [], topit = [], usage = {}, ev = { low: [], out: [], pts: [], beep: [], share: [], air: [], repay: [] }, receipts = [], acts = [];
+    const buys = [], topit = [], usage = {}, ev = { low: [], out: [], pts: [], beep: [], share: [], air: [], repay: [] }, receipts = [], acts = [], seenTx = new Set();
     const subNet = {}, diag = { miss: {}, hit: {} };
     const tmpl = b => b.replace(/\d{7,}/g, '••••').replace(/\d+(?:[.,]\d+)*/g, '#').slice(0, 200);
     const note = (bag, net, b, extra) => { const k = net + '|' + tmpl(b); const o = bag[k] || (bag[k] = { net, n: 0, ex: b.replace(/\d{7,}/g, '••••').slice(0, 300), extra }); o.n++ };
@@ -616,6 +624,8 @@ const WrapCore = (() => {
         if (m) { buys.push({ t, L, name: 'Data loan', price: num(m[3]), mb: toMB(m[1], m[2]), src: 'borrow' }); continue }
       } else {
         // receipts that carry the price (Airtel: "TXN_ID ..., Bundle Amt: N749.91")
+        const tx = (b.match(/TXN_ID:\s*([\w.]+)/i) || [])[1];
+        if (tx && seenTx.has(tx)) continue; if (tx) seenTx.add(tx);
         if (m = b.match(/Bundle Amt:\s*N([\d,.]+)/i)) { receipts.push({ t, L, net, price: num(m[1]), ex: b }); continue }
         if (m = b.match(/Recharge Amt:\s*N([\d,.]+)/i)) { ev.air.push({ t, L, v: num(m[1]) }); continue }
         // loan repayments: "deducted N2500 towards clearing your Borrow Me Credit"
@@ -638,9 +648,13 @@ const WrapCore = (() => {
         if (/has been activated/i.test(b) && !/subscription with user/i.test(b)) {
           const raw = b.split(/has been activated/i)[0].replace(/^\s*(?:Dear Customer,?\s*)?(?:Your\s+)?/i, '').replace(/,?\s*valid:.*$/is, '').replace(/\s+Plan\s*$/i, '').trim();
           if (raw.length >= 2 && raw.length <= 40) {
+            if (/gift/i.test(raw)) { ev.share.push({ t, L }); continue }                 // CGIFT plans: data someone sent you
+            if (/bonus|free|rollover|promo/i.test(raw)) continue;                         // free extras aren't purchases
             const pm = raw.match(/(?:^|_)N(\d{2,6})(?:_|$)/i) || raw.match(/^(?:binge|special|smart\w*)_(\d{2,6})(?:_|$)/i) || (!/\d\s?(?:GB|MB)/i.test(raw) && raw.match(/_(\d{2,6})$/));
-            const nice = raw.replace(/_/g, ' ').replace(/\bOneoff\b/i, 'One-off').replace(/\s+/g, ' ');
-            acts.push({ t, L, net, name: nice, price: pm ? num(pm[1]) : 0, mb: sizeOf(raw.replace(/_/g, ' ')), ex: b, named: 1 }); continue;
+            const price = pm ? num(pm[1]) : 0, ex = b.match(/(?:valid:|expire on|expires|valid till)\s*(\d\d[-/]\d\d[-/]\d{4} \d\d:\d\d)/i), suf = raw.match(/_(\d{1,2})(?:_AON)?$/i);
+            const d = suf && price ? +suf[1] : ex ? daysTo(ms, ex[1]) : 0;
+            const nice = price ? planName(raw, price, d) : raw.replace(/_/g, ' ').replace(/\bOneoff\b/i, 'One-off').replace(/\s+/g, ' ');
+            acts.push({ t, L, net, name: nice, price, mb: sizeOf(raw.replace(/_/g, ' ')), ex: b, named: 1 }); continue;
           }
         }
       }
@@ -780,6 +794,7 @@ const day=i=>{const d=new Date(Date.UTC(D.year,0,1+i));return{d:d.getUTCDate(),m
 const short=n=>n.replace(/ Plan$/,'');
 const seeded=s=>()=>(s=(s*9301+49297)%233280)/233280;
 const INK='#0d0a12';
+const XT=()=>(D.nets||[]).length>0&&D.nets.every(n=>n==='MTN');   // MTN-only words (XtraTime) only for MTN-only backups
 // anonymous action counts (GoatCounter on the public site; does nothing elsewhere). Never sends texts or results.
 const seen=new Set();
 function track(name,once){if(once&&seen.has(name))return;seen.add(name);try{window.goatcounter?.count?.({path:'event/'+name,title:name,event:true})}catch{}}
@@ -909,7 +924,7 @@ function persona(){
   if(k.two/b>=.5){name='The 2-Day Loyalist';blurb=`${pct(k.two)}% of your bundles were 2-day plans. Long enough to binge, short enough to commit to nothing.`}
   else if(k.daily/b>=.5){name='The Daily Hustler';blurb=`${pct(k.daily)}% of your bundles were daily plans. You buy data like fuel: just enough for today.`}
   else if((k.weekly+k.monthly)/b>=.4){name='The Planner';blurb=`${pct(k.weekly+k.monthly)}% of your bundles were weekly or monthly. You buy big and you buy ahead.`}
-  else if(D.borrowN>=D.buys*.3){name='The Borrower';blurb=`You borrowed data ${D.borrowN} times. XtraTime knows you by name.`}
+  else if(D.borrowN>=D.buys*.3){name='The Borrower';blurb=`You borrowed data ${D.borrowN} times. ${XT()?'XtraTime':'Your network'} knows you by name.`}
   else {name='The Mixtape';blurb='No loyalty to any one plan. A little daily, a little weekly, a bit of everything.'}
   return {name,blurb,traits};
 }
@@ -1035,7 +1050,7 @@ function slides(){
     <div class="legend in" style="--d:.5"><span>less</span><span><i class="l1"></i></span><span><i class="l2"></i></span><span><i class="l3"></i></span><span><i class="l4"></i></span><span>more</span><span><i class="tday"></i>your biggest day</span></div>
     <div class="notes in" style="--d:1.6">
       <p><b>${D.over2} days</b> over 2 GB.</p>
-      ${q?`<p>Your quietest stretch was <b>${q[0].d} ${MON[q[0].mo]} – ${q[1].d} ${MON[q[1].mo]}</b>. MTN barely heard from you.</p>`:''}
+      ${q?`<p>Your quietest stretch was <b>${q[0].d} ${MON[q[0].mo]} – ${q[1].d} ${MON[q[1].mo]}</b>. ${esc((D.nets||[]).join(' and ')||'Your network')} barely heard from you.</p>`:''}
     </div>`});
 
   if(td){const hw=D.wdAvg.indexOf(Math.max(...D.wdAvg)),xx=(D.topDay.mb/Math.max(1,D.avgDayMB)).toFixed(1);
@@ -1109,10 +1124,10 @@ function slides(){
     <p class="copy in" style="--d:.4">${D.hours[D.wave]?`Then a second wave around <b class="acc">${hr(D.wave)}</b>. `:''}${se?`Your longest streak was <b>${D.streak.len} days in a row</b> of buying, ending ${se.d} ${MONF[se.mo]}.`:''}</p>`});
 
   const pv=D.prevBorrowN,cv=D.borrowN;let gh,gvv,gc;
-  if(pv==null){gh=cv?`You borrowed data ${cv} time${cv>1?'s':''}.`:'You never borrowed data.';gvv=`<span class="mega">${cv}</span>`;gc=cv?`XtraTime data loans worth <b>₦${N(D.borrowAmt)}</b>.`:'Not one XtraTime data loan all year. Respect.'}
-  else{gh=cv<pv?(cv===0?'You stopped borrowing data.':'You borrowed less data.'):cv>pv?'You leaned on XtraTime more.':'Same borrowing as last year.';
+  if(pv==null){gh=cv?`You borrowed data ${cv} time${cv>1?'s':''}.`:'You never borrowed data.';gvv=`<span class="mega">${cv}</span>`;gc=cv?`${XT()?'XtraTime ':''}loans worth <b>₦${N(D.borrowAmt)}</b> repaid.`:`Not one ${XT()?'XtraTime ':''}data loan all year. Respect.`}
+  else{gh=cv<pv?(cv===0?'You stopped borrowing data.':'You borrowed less data.'):cv>pv?`You leaned on ${XT()?'XtraTime':'loans'} more.`:'Same borrowing as last year.';
     gvv=`<span class="mega old">${pv}</span><span class="mega" style="font-size:44px;padding-bottom:12px">→</span><span class="mega">${cv}</span>`;
-    gc=`XtraTime data loans: ${pv} in ${y-1}, ${cv} this year. That's <b>₦${N(D.borrowAmt)}</b> repaid, against ₦${N(D.prevBorrowAmt)} last year.`}
+    gc=`${XT()?'XtraTime data':'Data'} loans: ${pv} in ${y-1}, ${cv} this year. That's <b>₦${N(D.borrowAmt)}</b> repaid, against ₦${N(D.prevBorrowAmt)} last year.`}
   S.push({theme:'absinthe',card:'glow',label:'Glow-up',dur:8000,enter:'dots',html:`
     <div class="eyebrow in">${pv!=null&&cv<pv?'The glow-up':'Borrowing'}</div>
     <div class="h in" style="--d:.05">${gh}</div>
@@ -1127,7 +1142,7 @@ function slides(){
     <div class="bits">
       <div class="bit pop" style="--d:.15;background:${bt[0]}">${D.beeps?`<b>${D.beeps}</b><small>flash calls with MTN Beep. Call me back, abeg.</small>`:`<b>${D.borrowN}</b><small>data loans. Pay me back, abeg.</small>`}</div>
       <div class="bit pop" style="--d:.3;background:${bt[3]}"><b>${D.gotShare}</b><small>times someone shared their data with you</small></div>
-      <div class="bit pop" style="--d:.45;background:${bt[1]}"><b>${N(D.points)}</b><small>Pulse points earned</small></div>
+      <div class="bit pop" style="--d:.45;background:${bt[1]}">${D.points?`<b>${N(D.points)}</b><small>Pulse points earned</small>`:`<b>${D.out}</b><small>times you ran out of data completely</small>`}</div>
       <div class="bit pop" style="--d:.6;background:${bt[2]}"><b>${D.airtimeN}</b><small>airtime top-ups worth ₦${N(D.airtime)}</small></div>
     </div>`});
 
@@ -1347,14 +1362,14 @@ const DRAW={
   x.fillStyle=t.fg;font(x,700,30,MONO);x.textAlign='center';[['12am',0],['6am',6],['12pm',12],['6pm',18]].forEach(([s2,h])=>{const a=(h/24*360-90)*Math.PI/180;x.fillText(s2,cx+Math.cos(a)*88,cy+Math.sin(a)*88+10)});x.textAlign='left';
   font(x,600,50,DISP);if(D.hours[D.wave])x.fillText(`Then a second wave around ${hr(D.wave)}.`,80,1640);footer(x,t)},
  glow(x){const t=frameCard(x,'absinthe'),pv=D.prevBorrowN,cv=D.borrowN;eyebrow(x,pv!=null&&cv<pv?'The glow-up':'Borrowing',380,t.top);
-  x.fillStyle=t.fg;font(x,800,110,DISP);const gh=pv==null?(cv?`I borrowed data ${cv} times.`:'I never borrowed data.'):cv<pv?(cv?'I borrowed less data.':'I stopped borrowing data.'):cv>pv?'I leaned on XtraTime more.':'Same borrowing as last year.';
+  x.fillStyle=t.fg;font(x,800,110,DISP);const gh=pv==null?(cv?`I borrowed data ${cv} times.`:'I never borrowed data.'):cv<pv?(cv?'I borrowed less data.':'I stopped borrowing data.'):cv>pv?`I leaned on ${XT()?'XtraTime':'loans'} more.`:'Same borrowing as last year.';
   const yy=wrap(x,gh,76,520,930,110);font(x,800,300,DISP);let X=70;
   if(pv!=null){x.globalAlpha=.38;x.fillText(pv,X,yy+250);const w=x.measureText(String(pv)).width;x.fillRect(X,yy+130,w,18);x.globalAlpha=1;X+=w+40;font(x,800,140,DISP);x.fillText('→',X,yy+220);X+=x.measureText('→').width+40;font(x,800,300,DISP)}
   x.fillText(cv,X,yy+250);const n=Math.min(96,Math.max(pv||0,cv));
   for(let i=0;i<n;i++){x.globalAlpha=i<cv?1:.16;x.beginPath();x.arc(110+(i%12)*74,yy+380+Math.floor(i/12)*74,i<cv?27:17,0,7);x.fill()}x.globalAlpha=1;
-  font(x,600,44,DISP);wrap(x,pv!=null?`XtraTime data loans: ${pv} in ${D.year-1}, ${cv} this year.`:`XtraTime loans worth ₦${N(D.borrowAmt)}.`,80,yy+380+Math.ceil(n/12)*74+50,900,58);footer(x,t)},
+  font(x,600,44,DISP);wrap(x,pv!=null?`${XT()?'XtraTime data':'Data'} loans: ${pv} in ${D.year-1}, ${cv} this year.`:`${XT()?'XtraTime ':''}Loans worth ₦${N(D.borrowAmt)}.`,80,yy+380+Math.ceil(n/12)*74+50,900,58);footer(x,t)},
  bits(x){const t=frameCard(x,'lagoon'),bt=t.tiles;eyebrow(x,'Bits and pieces',400,t.acc);x.fillStyle=t.fg;font(x,800,120,DISP);x.fillText('The little things',76,540);
-  [D.beeps?[D.beeps,'flash calls with MTN Beep. Call me back, abeg.',bt[0]]:[D.borrowN,'data loans. Pay me back, abeg.',bt[0]],[D.gotShare,'times someone shared their data with me',bt[3]],[N(D.points),'Pulse points earned',bt[1]],[D.airtimeN,`airtime top-ups worth ₦${N(D.airtime)}`,bt[2]]].forEach(([n,l,c],i)=>{
+  [D.beeps?[D.beeps,'flash calls with MTN Beep. Call me back, abeg.',bt[0]]:[D.borrowN,'data loans. Pay me back, abeg.',bt[0]],[D.gotShare,'times someone shared their data with me',bt[3]],D.points?[N(D.points),'Pulse points earned',bt[1]]:[D.out,'times I ran out of data completely',bt[1]],[D.airtimeN,`airtime top-ups worth ₦${N(D.airtime)}`,bt[2]]].forEach(([n,l,c],i)=>{
    const X=80+(i%2)*470,Y=640+Math.floor(i/2)*500;x.fillStyle=c;rr(x,X,Y,450,470,44);x.fill();x.fillStyle=INK;font(x,800,150,DISP);x.fillText(n,X+40,Y+170);font(x,600,42,DISP);wrap(x,l,X+40,Y+250,370,54)});footer(x,t)},
  spend(x){const t=frameCard(x,'citrus');eyebrow(x,'I spent',400,t.fg);
   const tx='₦'+N(D.spend);fit(x,800,tx,280,920);x.fillText(tx,74,640);
