@@ -552,10 +552,12 @@ const WrapCore = (() => {
   }
 
   // which network sent this? null = not a network (banks, apps, people)
-  const NETS = [['MTN', /^(mtn|my ?mtn|mtnn|312|303|131|447|2442|ayoba)/i], ['Airtel', /airtel/i], ['Glo', /^glo|globacom|gloworld/i], ['9mobile', /9mobile|etisalat|^t2$/i]];
+  const NETS = [['MTN', /^(mtn|my ?mtn|mtnn|ayoba)/i], ['Airtel', /airtel/i], ['Glo', /^glo|globacom|gloworld|boro ?me|borrow ?me/i], ['9mobile', /9mobile|etisalat|^t2$/i]];
+  // words that give a network away when the sender is just a short code like 312 (used by several networks)
+  const SIGN = [['Glo', /\bglo\b|glo\.com|globacom|glo cafe|glo unlimited|oneoff|cgift|borrow-?me/i], ['Airtel', /airtel|smartcash|binge_|\*323#/i], ['9mobile', /9mobile|etisalat/i], ['MTN', /\bmtn\b|y'?ello|mymtn|\*131#|xtratime/i]];
   function netOf(a, b) {
     for (const [n, re] of NETS) if (re.test(a)) return n;
-    if (/^\d{2,5}$/.test(a)) { for (const [n] of NETS) if (new RegExp('\\b' + n + '\\b', 'i').test(b)) return n; return '?' }
+    if (/^\d{2,5}$/.test(a)) { for (const [n, re] of SIGN) if (re.test(b)) return n; return '?' }
     return null;
   }
 
@@ -575,8 +577,8 @@ const WrapCore = (() => {
     size: /(\d+(?:\.\d+)?)\s?(TB|GB|MB)\b/i,
     price: /(?:₦|NGN|\bN)\s?([\d,]+(?:\.\d+)?)/,
     loan: /borrow|loan|advance|deducted from your next recharge|repay/i,
-    low: /([\d.]+)\s?MB (?:of )?(?:data )?(?:left|remaining)|data (?:balance )?is (?:running )?low|running low on data|low on data/i,
-    out: /exhausted|depleted|used up your data|no (?:active )?data (?:bundle|plan)|out of data|do not have active data/i
+    low: /([\d.]+)\s?MB (?:of )?(?:data )?(?:left|remaining)|([\d.]+)\s?MB of the volume allocated|data (?:balance )?is (?:running )?low|running low on data|low on data/i,
+    out: /exhausted|depleted|used up your data|no (?:active )?data (?:bundle|plan)|out of data|(?:do not|don't) have (?:an? )?active data|do not have a data plan/i
   };
   function genericName(b, mb) {
     const sz = mb >= 1024 ? +(mb / 1024).toFixed(1) + 'GB' : Math.round(mb) + 'MB';
@@ -587,7 +589,7 @@ const WrapCore = (() => {
   }
 
   function analyse(msgs) {
-    const buys = [], topit = [], usage = {}, ev = { low: [], out: [], pts: [], beep: [], share: [], air: [] };
+    const buys = [], topit = [], usage = {}, ev = { low: [], out: [], pts: [], beep: [], share: [], air: [], repay: [] }, receipts = [], acts = [];
     const subNet = {}, diag = { miss: {}, hit: {} };
     const tmpl = b => b.replace(/\d{7,}/g, '••••').replace(/\d+(?:[.,]\d+)*/g, '#').slice(0, 200);
     const note = (bag, net, b, extra) => { const k = net + '|' + tmpl(b); const o = bag[k] || (bag[k] = { net, n: 0, ex: b.replace(/\d{7,}/g, '••••').slice(0, 300), extra }); o.n++ };
@@ -612,28 +614,56 @@ const WrapCore = (() => {
         }
         m = a === '303' && b.match(/credited with ([\d.]+)(GB|MB).*?NGN ([\d,.]+)/);
         if (m) { buys.push({ t, L, name: 'Data loan', price: num(m[3]), mb: toMB(m[1], m[2]), src: 'borrow' }); continue }
-      } else if (G.loan.test(b) && !/repaid|has been deducted|settle|fail|insufficient|eligible|qualify|can borrow|reply|dial/i.test(b) && G.size.test(b) && G.price.test(b)) {
-        const sz = b.match(G.size), pr = b.match(G.price);
-        buys.push({ t, L, name: 'Data loan', price: num(pr[1]), mb: toMB(sz[1], sz[2]), src: 'borrow' }); continue;
-      } else if (G.ok.test(b) && !G.no.test(b)) {
-        const sz = b.match(G.size), pr = b.match(G.price);
-        if (sz && pr && num(pr[1]) > 0) {
-          const mb = toMB(sz[1], sz[2]);
-          if (G.loan.test(b)) buys.push({ t, L, name: 'Data loan', price: num(pr[1]), mb, src: 'borrow' });
-          else buys.push({ t, L, name: genericName(b, mb), price: num(pr[1]), mb, src: 'buy' });
-          note(diag.hit, net, b, genericName(b, mb) + ' @ ₦' + num(pr[1]));
-          continue;
+      } else {
+        // receipts that carry the price (Airtel: "TXN_ID ..., Bundle Amt: N749.91")
+        if (m = b.match(/Bundle Amt:\s*N([\d,.]+)/i)) { receipts.push({ t, L, net, price: num(m[1]), ex: b }); continue }
+        if (m = b.match(/Recharge Amt:\s*N([\d,.]+)/i)) { ev.air.push({ t, L, v: num(m[1]) }); continue }
+        // loan repayments: "deducted N2500 towards clearing your Borrow Me Credit"
+        if ((m = b.match(/(?:deducted|paid)\s+N([\d,.]+)\s+towards/i) || b.match(/N([\d,.]+) has been deducted towards/i)) && /borrow|loan|advance|credit|xtra/i.test(b)) { ev.repay.push({ t, L, v: num(m[1]) }); continue }
+        // loans taken: "you have been credited with N500 airtime ... repay your advance", "Borrow-Me ... You have received 95MB data"
+        if (/borrow|boro ?me|advance|xtra|loan/i.test(a + ' ' + b) && /(?:have|has) (?:been )?(?:received|credited|given)|you have received|you've received/i.test(b) && !/deduct|repay(?:ment)? of|settled|owe|eligible|qualify|can borrow|free data/i.test(b)) {
+          const sz = b.match(G.size), am = b.match(/N([\d,.]+)\s*airtime/i);
+          buys.push({ t, L, name: sz ? 'Data loan' : 'Airtime loan', price: 0, mb: sz ? toMB(sz[1], sz[2]) : 0, src: 'borrow', amt: am ? num(am[1]) : 0 }); continue;
+        }
+        if (G.loan.test(b) && !/repaid|has been deducted|settle|fail|insufficient|eligible|qualify|can borrow|reply|dial/i.test(b) && G.size.test(b) && G.price.test(b)) {
+          const sz = b.match(G.size), pr = b.match(G.price);
+          buys.push({ t, L, name: 'Data loan', price: num(pr[1]), mb: toMB(sz[1], sz[2]), src: 'borrow' }); continue;
+        }
+        // confirmations with size and price in the same text
+        if (G.ok.test(b) && !G.no.test(b)) {
+          const sz = b.match(G.size), pr = b.match(G.price);
+          if (sz && pr && num(pr[1]) > 0) { const mb = toMB(sz[1], sz[2]); acts.push({ t, L, net, name: genericName(b, mb), price: num(pr[1]), mb, ex: b }); continue }
+        }
+        // named activations without a price: "Binge_750 has been activated", "Your N1000_Oneoff Plan, valid: … has been activated"
+        if (/has been activated/i.test(b) && !/subscription with user/i.test(b)) {
+          const raw = b.split(/has been activated/i)[0].replace(/^\s*(?:Dear Customer,?\s*)?(?:Your\s+)?/i, '').replace(/,?\s*valid:.*$/is, '').replace(/\s+Plan\s*$/i, '').trim();
+          if (raw.length >= 2 && raw.length <= 40) {
+            const pm = raw.match(/(?:^|_)N(\d{2,6})(?:_|$)/i) || raw.match(/^(?:binge|special|smart\w*)_(\d{2,6})(?:_|$)/i) || (!/\d\s?(?:GB|MB)/i.test(raw) && raw.match(/_(\d{2,6})$/));
+            const nice = raw.replace(/_/g, ' ').replace(/\bOneoff\b/i, 'One-off').replace(/\s+/g, ' ');
+            acts.push({ t, L, net, name: nice, price: pm ? num(pm[1]) : 0, mb: sizeOf(raw.replace(/_/g, ' ')), ex: b, named: 1 }); continue;
+          }
         }
       }
       m = b.match(/data usage for (\d\d)-(\d\d)-(\d{4}) is ([\d.]+)(GB|MB)/i);
+      if (!m && (m = b.match(/data usage on .*?for (\d{4})-(\d\d)-(\d\d) was ([\d.]+)\s?(GB|MB)/i))) m = [m[0], m[3], m[2], m[1], m[4], m[5]];
       if (m) { const k = `${m[3]}-${m[2]}-${m[1]}`; (usage[k] = usage[k] || {})[L] = Math.round(toMB(m[4], m[5])); continue }
       if (net === 'MTN' ? (m = b.match(/You have ([\d.]+)MB of [Dd]ata (left|remaining)/)) : (m = b.match(G.low))) { const mm = net === 'MTN' ? m : b.match(/([\d.]+)\s?MB/i); ev.low.push({ t, L, mb: mm && mm[1] ? +mm[1] : null }) }
       else if (net === 'MTN' ? /used up your data|exhausted one of your|do not have active data left/.test(b) : G.out.test(b)) ev.out.push({ t, L });
       else if (m = b.match(/You just earned (\d+) points/)) ev.pts.push({ t, L, v: +m[1] });
       else if (/Beep/i.test(a) && /successfully dropped/.test(b)) ev.beep.push({ t, L });
-      else if (/received [\d.]+\s?(GB|MB) (?:of )?data from/i.test(b)) ev.share.push({ t, L });
+      else if (/received [\d.]+\s?(GB|MB) (?:of )?data from|successfully received data on your line/i.test(b)) ev.share.push({ t, L });
       else if (net !== 'MTN' && DATAISH.test(b)) note(diag.miss, net, b);
     }
+    // receipt + activation sent minutes apart are one purchase: price from the receipt, name and size from the activation
+    const used = new Set();
+    for (const r of receipts) {
+      let best = -1, bd = 12e5;
+      acts.forEach((a, i) => { if (!used.has(i) && a.net === r.net && Math.abs(a.t.ms - r.t.ms) < bd) { bd = Math.abs(a.t.ms - r.t.ms); best = i } });
+      if (best >= 0) { used.add(best); const a = acts[best]; buys.push({ t: r.t, L: r.L, name: a.name, price: r.price, mb: a.mb, src: 'buy' }); note(diag.hit, r.net, r.ex, `${a.name} @ ₦${r.price} (receipt + activation)`) }
+      else { const twin = acts.find(a => a.net === r.net && a.price && Math.abs(a.price - r.price) < 1.5), nm = twin ? twin.name : `₦${Math.round(r.price)} bundle`;
+        buys.push({ t: r.t, L: r.L, name: nm, price: r.price, mb: twin ? twin.mb : 0, src: 'buy' }); note(diag.hit, r.net, r.ex, `${nm} @ ₦${r.price} (receipt only)`) }
+    }
+    acts.forEach((a, i) => { if (used.has(i)) return; buys.push({ t: a.t, L: a.L, name: a.name, price: a.price, mb: a.mb, src: 'buy' }); note(diag.hit, a.net, a.ex, `${a.name} @ ₦${a.price}${a.price ? '' : ' (no price in text)'}`) });
     for (const x of topit)
       if (!buys.some(y => y.src === 'buy' && Math.abs(y.t.ms - x.t.ms) < 9e5 && y.price === x.price))
         buys.push({ t: x.t, L: x.L, name: x.name, price: x.price, mb: sizeOf(x.name), src: 'buy' });
@@ -700,17 +730,17 @@ const WrapCore = (() => {
       p.forEach(x => c[x.name] = (c[x.name] || 0) + 1);
       const t1 = Object.keys(c).sort((u, v) => c[v] - c[u])[0] || null;
       let used = 0; usage.forEach((v, i) => { const o = A.usage[new Date(Date.UTC(Y, 0, 1 + i)).toISOString().slice(0, 10)]; if (o && o[ln]) used += o[ln] });
-      return { line: ln, net: ln.split(' ')[0], spend: Math.round(sum(b, x => x.price)), buys: p.length, boughtGB: +(sum(b, x => x.mb) / 1024).toFixed(1), usedGB: +(used / 1024).toFixed(1),
+      return { line: ln, net: ln.split(' ')[0], spend: Math.round(sum(b, x => x.price)), buys: p.length, boughtGB: p.length && p.filter(x => x.mb > 0).length / p.length >= .6 ? +(sum(b, x => x.mb) / 1024).toFixed(1) : null, usedGB: +(used / 1024).toFixed(1),
         top: t1, topN: t1 ? c[t1] : 0, borrowN: b.length - p.length, night: b.filter(x => x.t.h < 5).length, low: low.filter(x => x.line === ln).length };
     }).filter(s => s.buys || s.spend || s.usedGB);
     return {
       year: Y, days: usage.length, spend: Math.round(sum(B, x => x.price)), buys: P.length,
-      boughtGB: +(sum(B, x => x.mb) / 1024).toFixed(1), usedGB: +(usedMB / 1024).toFixed(1), reported: known.length,
+      boughtGB: P.length && P.filter(x => x.mb > 0).length / P.length >= .6 ? +(sum(B, x => x.mb) / 1024).toFixed(1) : null, usedGB: +(usedMB / 1024).toFixed(1), reported: known.length,
       avgDayMB: known.length ? Math.round(usedMB / known.length) : 0, usage, months: months.map(Math.round), monthsGB: monthsMB.map(v => +(v / 1024).toFixed(1)),
       hours, peak, wave, night: B.filter(x => x.t.h < 5).length, wdAvg: wd.map((v, i) => wdn[i] ? Math.round(v / wdn[i]) : 0),
       top, kinds, avgValid: +avgValid.toFixed(2), topDay: topDayI >= 0 && usage[topDayI] > 0 ? { i: topDayI, mb: usage[topDayI] } : null,
       quiet: qs, over2: known.filter(v => v >= 2048).length, streak, first,
-      borrowN: L.length, borrowAmt: Math.round(sum(L, x => x.price)),
+      borrowN: L.length, borrowAmt: Math.round(sum(L, x => x.price) + sum(A.ev.repay.filter(inY), x => x.v)),
       prevBorrowN: prevB.length ? prevB.filter(x => x.src === 'borrow').length : null, prevBorrowAmt: prevB.length ? Math.round(sum(prevB.filter(x => x.src === 'borrow'), x => x.price)) : null,
       low: low.length, out: A.ev.out.filter(inY).length, beeps: A.ev.beep.filter(inY).length, points: sum(A.ev.pts.filter(inY), x => x.v),
       gotShare: A.ev.share.filter(inY).length, airtimeN: air.length, airtime: Math.round(sum(air, x => x.v)), sms,
@@ -898,7 +928,7 @@ let duel=false;
 const duelPair=()=>[...D.lines].sort((a,b)=>b.spend-a.spend).slice(0,2);
 const duelPct=(A,B)=>Math.round(A.spend/Math.max(1,A.spend+B.spend)*100);
 function duelRows(A,B){const c=(a,b)=>a>b?1:b>a?2:0,r=[['Spent','₦'+N(A.spend),'₦'+N(B.spend),c(A.spend,B.spend)],['Bundles',String(A.buys),String(B.buys),c(A.buys,B.buys)],
-  ['Data bought',A.boughtGB+' GB',B.boughtGB+' GB',c(A.boughtGB,B.boughtGB)]];
+  ['Data bought',A.boughtGB!=null?A.boughtGB+' GB':'–',B.boughtGB!=null?B.boughtGB+' GB':'–',A.boughtGB!=null&&B.boughtGB!=null?c(A.boughtGB,B.boughtGB):0]];
   if(A.usedGB||B.usedGB)r.push(['Data used',A.usedGB?A.usedGB+' GB':'–',B.usedGB?B.usedGB+' GB':'–',c(A.usedGB,B.usedGB)]);
   r.push(['Fave plan',A.top?short(A.top):'–',B.top?short(B.top):'–',0],['Data loans',String(A.borrowN),String(B.borrowN),c(A.borrowN,B.borrowN)]);return r}
 function tileColors(){
@@ -1116,7 +1146,7 @@ function slides(){
       </div>
       <div class="grid">
         <div><div class="lab">Spent</div><div class="val">₦${N(D.spend)}</div></div>
-        <div><div class="lab">${D.reported>=7?'Used':'Data bought'}</div><div class="val">${D.reported>=7?D.usedGB:D.boughtGB} GB</div></div>
+        <div><div class="lab">${D.reported>=7?'Used':'Data bought'}</div><div class="val">${D.reported>=7?D.usedGB+' GB':D.boughtGB!=null?D.boughtGB+' GB':'–'}</div></div>
         <div class="wide"><div class="lab">Top bundles</div><ol>${D.top.slice(0,3).map((t,k)=>`<li><span>0${k+1}</span>${esc(t[0])}</li>`).join('')}</ol></div>
         <div><div class="lab">Biggest day</div><div class="val">${td?td.d+' '+MON[td.mo]:'–'}</div></div>
         <div><div class="lab">Biggest month</div><div class="val">${MONF[bm]}</div></div>
@@ -1373,7 +1403,7 @@ const DRAW={
   const words=P.name.split(' ');let yy=530;const half=Math.ceil(words.length/2);
   [words.slice(0,half).join(' '),words.slice(half).join(' ')].filter(Boolean).forEach(l=>{fit(x,800,l,150,880);x.fillText(l,76,yy);yy+=140});
   const cell=(lab,val,X,Y,w=400)=>{x.fillStyle=t.acc;font(x,700,26,MONO);x.fillText(lab.toUpperCase(),X,Y);x.fillStyle='#fff';fit(x,800,val,74,w);x.fillText(val,X,Y+80)};
-  yy+=30;cell('Spent','₦'+N(D.spend),100,yy);cell(D.reported>=7?'Used':'Data bought',(D.reported>=7?D.usedGB:D.boughtGB)+' GB',560,yy);yy+=180;
+  yy+=30;cell('Spent','₦'+N(D.spend),100,yy);cell(D.reported>=7?'Used':'Data bought',D.reported>=7?D.usedGB+' GB':D.boughtGB!=null?D.boughtGB+' GB':'–',560,yy);yy+=180;
   x.fillStyle=t.acc;font(x,700,26,MONO);x.fillText('TOP BUNDLES',100,yy);x.fillStyle='#fff';
   D.top.slice(0,3).forEach((tp,i)=>{font(x,700,26,MONO);x.globalAlpha=.6;x.fillText('0'+(i+1),100,yy+70+i*66);x.globalAlpha=1;fit(x,700,tp[0],46,780);x.fillText(tp[0],170,yy+70+i*66)});
   yy+=300;cell('Biggest day',td?`${td.d} ${MON[td.mo]}`:'–',100,yy);cell('Biggest month',MONF[bm],560,yy);yy+=180;
